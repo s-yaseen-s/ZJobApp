@@ -24,6 +24,9 @@ ZJobApp/
 │   ├── design-rationale.md    # Typography, color system, and layout choices
 │   └── accessibility.md       # WCAG 2.1 AA accessibility guidelines & notes
 ├── frontend/                  # Web application source files
+│   ├── react-app/              # Phase 3 React SPA (Phase 2 HTML pages remain as references)
+│   │   ├── index.html
+│   │   └── src/                # React app, routes, shared layout, and pages
 │   ├── dist/                  # Compiled output stylesheet (output.css)
 │   ├── src/                   # Source CSS directives (input.css)
 │   ├── index.html       # Landing page entry point
@@ -95,23 +98,34 @@ Make sure you have Node.js (v16.0.0 or higher) and npm installed on your system.
    cd ZJobApp/frontend
    ```
 
-2. **Install local dependencies:**
+2. **Install frontend dependencies:**
 
    ```bash
+   cd frontend
    npm install
    ```
 
-3. **Run Tailwind compiler in development mode (watch mode):**
+3. **Run the React app in development mode:**
 
    ```bash
    npm run dev
    ```
 
-4. **Compile production-ready minified CSS:**
+   Vite runs the Phase 3 app from `frontend/react-app`. The Phase 2 HTML prototype remains in `frontend/` as a design reference.
+
+4. **Create and preview a production build:**
 
    ```bash
    npm run build
+   npm run preview
    ```
 
-5. **Preview the Application:**
-   Open any `.html` file inside the `/frontend` directory directly in your preferred web browser, or serve using VS Code Live Server.
+5. **Optional — rebuild the legacy static prototype stylesheet:**
+
+   ```bash
+   npm run dev:legacy-css
+   ```
+
+## Phase 3 React Routes
+
+The React app uses React Router. Current routes are `/`, `/dashboard`, `/jobs`, `/jobs/:jobId`, `/saved-jobs`, `/tracker`, `/applications/new`, `/applications/:applicationId/edit`, `/login`, `/register`, and `/profile`, with a not-found fallback. Page placeholders are intended to be replaced by the teammates migrating each page.
