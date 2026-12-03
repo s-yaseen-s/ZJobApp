@@ -51,7 +51,7 @@ export default function SavedJobs() {
               key={job.id}
               job={job}
               isSaved={isSaved(job.id)}
-              onToggleSave={toggleSaveJob}
+              onSave={toggleSaveJob}
             />
           ))}
 
