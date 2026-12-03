@@ -10,7 +10,7 @@ DevTrack is a modern, responsive web application designed to empower software de
 
 | Team Member | GitHub Profile | Primary Contributions & Assigned Pages | 
 | ----- | ----- | ----- | 
-| **Yaseen S.** | [@s-yaseen-s](https://github.com/s-yaseen-s) | Landing Page (`index.html`), Authentication (`login.html`, `register.html`), Profile Settings (`profile.html`), Mock Data Architecture (`jobs.json`, `mock-data.json`). | 
+| **Yaseen S.** | [@s-yaseen-s](https://github.com/s-yaseen-s) | React landing, authentication, and profile pages; shared account state and localStorage persistence. |
 | **Shehab M.** | [@s-shehabmadgdy-rrr](https://github.com/s-shehabmadgdy-rrr) | Dashboard Page (`dashboard.html`), Job Board Page (`job-board.html`). | 
 | **Mariam** | [@Mar1am574](https://github.com/Mar1am574) | Job Details View (`job-details.html`), Saved Jobs Page (`saved-jobs.html`). | 
 | **Maya** | [@MAYA-P-code](https://github.com/MAYA-P-code) | Add/Edit Application Page (`add-application.html`), Application Tracker Pipeline Page (`tracker.html`). | 
