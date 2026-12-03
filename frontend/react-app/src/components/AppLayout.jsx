@@ -1,5 +1,7 @@
 import React from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useAccount } from '../context/AccountContext.jsx'
 
 const navigationLinks = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -20,6 +22,17 @@ function navLinkClass({ isActive }) {
 }
 
 export default function AppLayout() {
+  const { isAuthenticated, logout } = useAccount()
+  const [isDark, setIsDark] = useState(() => {
+    const savedTheme = localStorage.getItem('devtrack-theme')
+    return savedTheme ? savedTheme === 'dark' : false
+  })
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark)
+    localStorage.setItem('devtrack-theme', isDark ? 'dark' : 'light')
+  }, [isDark])
+
   return (
     <div className="flex min-h-screen flex-col bg-devtrack-bg text-slate-900 antialiased dark:text-slate-100">
       <a
@@ -52,9 +65,28 @@ export default function AppLayout() {
                 {label}
               </NavLink>
             ))}
-            <NavLink className={navLinkClass} to="/login">
-              Sign in
-            </NavLink>
+            <button
+              type="button"
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={isDark}
+              className="rounded-lg border border-devtrack-border px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              onClick={() => setIsDark((current) => !current)}
+            >
+              {isDark ? 'Light' : 'Dark'}
+            </button>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+                onClick={logout}
+              >
+                Sign out
+              </button>
+            ) : (
+              <NavLink className={navLinkClass} to="/login">
+                Sign in
+              </NavLink>
+            )}
           </nav>
         </div>
       </header>
