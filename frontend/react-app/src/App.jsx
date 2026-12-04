@@ -6,14 +6,13 @@ import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import ApplicationTracker from './pages/ApplicationTracker.jsx'
+import ApplicationForm from './pages/ApplicationForm.jsx'
 
 function JobDetailsPage() {
   return <PagePlaceholder title="Job details" routeParam="jobId" />
 }
 
-function EditApplicationPage() {
-  return <PagePlaceholder title="Edit application" routeParam="applicationId" />
-}
 
 function NotFoundPage() {
   return (
@@ -33,9 +32,9 @@ export default function App() {
         <Route path="jobs" element={<PagePlaceholder title="Job board" />} />
         <Route path="jobs/:jobId" element={<JobDetailsPage />} />
         <Route path="saved-jobs" element={<PagePlaceholder title="Saved jobs" />} />
-        <Route path="tracker" element={<PagePlaceholder title="Application tracker" />} />
-        <Route path="applications/new" element={<PagePlaceholder title="Add application" />} />
-        <Route path="applications/:applicationId/edit" element={<EditApplicationPage />} />
+        <Route path="tracker" element={<ApplicationTracker />} />
+        <Route path="applications/new" element={<ApplicationForm key="new" />} />
+        <Route path="applications/:applicationId/edit" element={<ApplicationForm key="edit" />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="profile" element={<ProfilePage />} />
