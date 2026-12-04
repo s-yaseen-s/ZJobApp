@@ -1,12 +1,14 @@
 
+import React from 'react'
 import { createContext, useContext, useState, useEffect } from 'react'
+import mockData from '../../../../backend/mock-data.json'
 
 const SavedJobsContext = createContext()
 
 export function SavedJobsProvider({ children }) {
   const [savedJobs, setSavedJobs] = useState(() => {
     const saved = localStorage.getItem('savedJobs')
-    return saved ? JSON.parse(saved) : []
+    return saved ? JSON.parse(saved) : mockData.savedJobIds
   })
 
   useEffect(() => {

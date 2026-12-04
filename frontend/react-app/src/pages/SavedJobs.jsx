@@ -1,4 +1,5 @@
 
+import React from 'react'
 import { Link } from 'react-router-dom'
 import { useSavedJobs } from '../context/SavedJobsContext'
 import JobCard from '../components/JobCard'

@@ -4,12 +4,15 @@ import { BrowserRouter } from 'react-router-dom'
 import '../../src/input.css'
 import App from './App.jsx'
 import { AccountProvider } from './context/AccountContext.jsx'
+import { SavedJobsProvider } from './context/SavedJobsContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <AccountProvider>
-        <App />
+        <SavedJobsProvider>
+          <App />
+        </SavedJobsProvider>
       </AccountProvider>
     </BrowserRouter>
   </React.StrictMode>,
