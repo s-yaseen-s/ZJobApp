@@ -87,45 +87,60 @@ ZJobApp/
 
 ### Prerequisites
 
-Make sure you have Node.js (v16.0.0 or higher) and npm installed on your system.
+Make sure you have Node.js 18 or higher and npm installed on your system.
 
 ### Build Steps
 
-1. **Clone the repository:**
+1. **Clone the repository** and open it in two terminals, both starting at the repository root:
 
    ```bash
    git clone https://github.com/s-yaseen-s/ZJobApp.git
-   cd ZJobApp/frontend
+   cd ZJobApp
    ```
 
-2. **Install frontend dependencies:**
+2. **Install and start the mock API** in the first terminal:
 
    ```bash
-   cd frontend
+   cd backend
    npm install
-   ```
-
-3. **Run the React app in development mode:**
-
-   ```bash
    npm run dev
    ```
 
-   Vite runs the Phase 3 app from `frontend/react-app`. The Phase 2 HTML prototype remains in `frontend/` as a design reference.
+   The API serves jobs at `http://localhost:3001/jobs` and applications at
+   `http://localhost:3001/applications`.
 
-4. **Create and preview a production build:**
+3. **Install frontend dependencies, configure the API URL, and run React** in the second terminal:
+
+   ```powershell
+   cd frontend
+   npm install
+   cd react-app
+   Copy-Item .env.example .env.local
+   cd ..
+   npm run dev
+   ```
+
+   `VITE_API_URL` in `frontend/react-app/.env.local` selects the API base URL.
+   Vite runs the React app from `frontend/react-app`; the Phase 2 HTML prototype
+   remains in `frontend/` as a design reference.
+
+4. **Create and preview a production build** (from `frontend`):
 
    ```bash
    npm run build
    npm run preview
    ```
 
-5. **Optional — rebuild the legacy static prototype stylesheet:**
+5. **Optional — rebuild the legacy static prototype stylesheet** (from `frontend`):
 
    ```bash
    npm run dev:legacy-css
    ```
 
-## Phase 3 React Routes
+## React Routes and Phase 4 API
 
-The React app uses React Router. Current routes are `/`, `/dashboard`, `/jobs`, `/jobs/:jobId`, `/saved-jobs`, `/tracker`, `/applications/new`, `/applications/:applicationId/edit`, `/login`, `/register`, and `/profile`, with a not-found fallback. Page placeholders are intended to be replaced by the teammates migrating each page.
+The React app uses React Router. The home page, job board, and job details are public. Dashboard, saved jobs, tracker, application forms, and profile routes require the simulated local authentication flow. Unauthenticated users are returned to their requested route after signing in.
+
+The local JSON Server database is in `backend/db.json`. It exposes `/jobs` and `/applications`; applications support GET, POST, PATCH, and DELETE. The shared `frontend/react-app/src/services/api.js` helper reads `VITE_API_URL` and reports network and HTTP errors.
+
+For Vercel deployment, host the API separately and set `VITE_API_URL` in the Vercel project to the public API origin, then redeploy the frontend. The login flow is a course-demo simulation, not production authentication.

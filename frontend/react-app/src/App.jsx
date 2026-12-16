@@ -1,6 +1,7 @@
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
 import PagePlaceholder from './pages/PagePlaceholder.jsx'
 import HomePage from './pages/HomePage.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -39,16 +40,18 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="jobs" element={<JobBoardPage />} />
         <Route path="jobs/:jobId" element={<JobDetails />} />
-        <Route path="saved-jobs" element={<SavedJobs />} />
-        <Route path="tracker" element={<ApplicationTracker />} />
-        <Route path="applications/new" element={<ApplicationForm key="new" />} />
-        <Route path="applications/:applicationId/edit" element={<ApplicationForm key="edit" />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
-        <Route path="profile" element={<ProfilePage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="saved-jobs" element={<SavedJobs />} />
+          <Route path="tracker" element={<ApplicationTracker />} />
+          <Route path="applications/new" element={<ApplicationForm key="new" />} />
+          <Route path="applications/:applicationId/edit" element={<ApplicationForm key="edit" />} />
+          <Route path="profile" element={<ProfilePage />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
