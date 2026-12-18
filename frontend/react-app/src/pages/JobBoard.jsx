@@ -1,25 +1,22 @@
-
 import React, { useEffect, useState } from 'react'
 import JobCard from '../components/JobCard.jsx'
 import JobFilters from '../components/JobFilters.jsx'
 import { api } from '../services/api.js'
-
-const defaultFilters = {
-  search: '',
-  employment: '',
-  experience: '',
-  workplace: '',
-  location: '',
-  salary: ''
-}
+import useJobFilters from '../hooks/useJobFilters.js'
 
 export default function JobBoard({ savedJobIds = [], onSave }) {
   const [jobs, setJobs] = useState([])
-  const [filters, setFilters] = useState(defaultFilters)
-  const [sortBy, setSortBy] = useState('recent')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
+
+  const {
+    filters,
+    setFilters,
+    sortBy,
+    setSortBy,
+    resetFilters
+  } = useJobFilters()
 
   useEffect(() => {
     let isActive = true
@@ -102,11 +99,6 @@ export default function JobBoard({ savedJobIds = [], onSave }) {
 
     return (b.postedDate || '').localeCompare(a.postedDate || '')
   })
-
-  function resetFilters() {
-    setFilters(defaultFilters)
-    setSortBy('recent')
-  }
 
   function retryLoading() {
     setRetryCount(previous => previous + 1)
