@@ -2,6 +2,23 @@
 
 DevTrack is a modern, responsive web application designed to empower software developers to manage, track, and optimize their job application process in one centralized workspace.
 
+## Bonus Features Implemented
+
+| Track | Implementation files | TA verification |
+| --- | --- | --- |
+| Track 3 — Rich Interactive UX | `frontend/react-app/src/pages/InteractiveBoard.jsx`, `frontend/react-app/src/components/BoardApplicationForm.jsx`, `frontend/react-app/src/context/ThemeContext.jsx`, `frontend/react-app/src/components/QuickSearch.jsx`, `frontend/react-app/src/components/AppLayout.jsx`, `frontend/react-app/src/App.jsx` | Follow the steps below. |
+
+### Track 3: verification steps
+
+1. Start JSON Server and the React app using the installation instructions below. Set `VITE_API_URL` in `frontend/react-app/.env.local`, sign in with the demo login, then choose **Board** or open `/tracker/board`.
+2. Drag the **Move** handle of an application into a different status column. The card moves immediately; refresh to verify that the PATCH request persisted its status. Keyboard: focus a Move button, press Enter/Space, choose a destination with the arrow keys, then press Enter/Space to drop (Esc cancels). On touch devices use the status dropdown.
+3. Add an application using the inline form, edit it using **Edit**, then delete it using **Delete** and confirm. The board updates immediately while POST/PATCH/DELETE is pending. Refresh to verify persistence.
+4. To verify rollback, first load the board, then stop only JSON Server (keep Vite running). Attempt to move, add, edit or delete an application: the previous state is restored and a dismissible error toast appears. Restart the API and retry. Browser DevTools network throttling can make the optimistic state easier to observe before the response arrives.
+5. Toggle Light/Dark in the navbar, navigate between pages and refresh: the Theme Context persists the selected preference in localStorage.
+6. Press Ctrl+K (Cmd+K on macOS), type a page name, select a matching result, or press Esc to close the modal. The Search button also opens the same dialog.
+
+The board uses the same REST API and status values as the Phase 4 application tracker (once its API migration is merged). No new packages are required. It is an additional view; the existing tracker and add/edit pages are not replaced.
+
 ## 🎨 Figma Design
 
 [View the DevTrack design in Figma](https://www.figma.com/design/VJIFNvJ0dFARc8ZhddjTHG/Untitled?node-id=0-1&t=UHMgS4RdxtFNrRh1-1)
