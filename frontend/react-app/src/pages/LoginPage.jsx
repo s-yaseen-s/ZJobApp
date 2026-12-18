@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext.jsx'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAccount()
   const [form, setForm] = useState({ email: '', password: '', remember: false })
   const [errors, setErrors] = useState({})
@@ -20,7 +21,9 @@ export default function LoginPage() {
     event.preventDefault()
     if (!validate()) return
     login(form.email)
-    navigate('/dashboard')
+    navigate(location.state?.from?.pathname || '/dashboard', {
+      replace: true,
+    })
   }
 
   return (

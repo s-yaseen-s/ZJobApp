@@ -1,9 +1,10 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext.jsx'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { register } = useAccount()
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirmPassword: '' })
   const [errors, setErrors] = useState({})
@@ -22,7 +23,9 @@ export default function RegisterPage() {
     event.preventDefault()
     if (!validate()) return
     register({ fullName: form.fullName.trim(), email: form.email })
-    navigate('/dashboard')
+    navigate(location.state?.from?.pathname || '/dashboard', {
+      replace: true,
+    })
   }
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value })

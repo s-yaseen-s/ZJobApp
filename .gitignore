@@ -1,2 +1,5 @@
 node_modules/
 /frontend/react-app/dist/
+.env
+.env.*
+!.env.example
