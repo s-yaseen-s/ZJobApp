@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Link,
   useNavigate,
@@ -6,11 +6,10 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 
-import jobs from '../../../../backend/jobs.json'
+import { api } from '../services/api.js'
+import { useApplications } from '../context/ApplicationsContext.jsx'
 
 import {
-  getApplications,
-  saveApplication,
   statuses,
   statusLabel,
 } from '../utils/applications.js'
@@ -33,28 +32,45 @@ export default function ApplicationForm() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
 
-  const existing = applicationId
-    ? getApplications().find(
-        app => String(app.id) === applicationId
-      )
-    : null
-
-  const job = jobs.find(
-    item => item.id === params.get('jobId')
-  )
-
-  const [form, setForm] = useState(() => existing || {
-    jobId: job?.id || '',
-    jobTitle: job?.title || '',
-    company: job?.company || '',
-    dateApplied: today(),
-    status: 'applied',
-    notes: '',
-    contactEmail: '',
-    followUpDate: '',
-  })
-
+  const { createApplication, updateApplication } = useApplications()
+  const [jobs, setJobs] = useState([])
+  const [form, setForm] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState({})
+  const jobId = params.get('jobId')
+
+  useEffect(() => {
+    let active = true
+    setForm(null)
+    setLoadError('')
+    setErrors({})
+    async function load() {
+      try {
+        const [list, existing] = await Promise.all([
+          api.get('/jobs'),
+          applicationId ? api.get('/applications/' + encodeURIComponent(applicationId)) : Promise.resolve(null),
+        ])
+        if (!active) return
+        const job = list.find(item => String(item.id) === jobId)
+        setJobs(list)
+        setForm({
+          jobId: existing?.jobId ?? job?.id ?? '',
+          jobTitle: existing?.jobTitle ?? job?.title ?? '',
+          company: existing?.company ?? job?.company ?? '',
+          dateApplied: existing?.dateApplied ?? today(),
+          status: existing?.status ?? 'applied',
+          notes: existing?.notes ?? '',
+          contactEmail: existing?.contactEmail ?? '',
+          followUpDate: existing?.followUpDate ?? '',
+        })
+      } catch (err) {
+        if (active) setLoadError(err.message)
+      }
+    }
+    load()
+    return () => { active = false }
+  }, [applicationId, jobId])
 
   function change(event) {
     const { name, value } = event.target
@@ -76,7 +92,7 @@ export default function ApplicationForm() {
 
   function selectJob(event) {
     const selected = jobs.find(
-      item => item.id === event.target.value
+      item => String(item.id) === event.target.value
     )
 
     setForm(current => ({
@@ -93,8 +109,9 @@ export default function ApplicationForm() {
     setErrors({})
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
+    if (saving) return
 
     const next = {}
 
@@ -140,21 +157,24 @@ export default function ApplicationForm() {
       return
     }
 
+    setSaving(true)
     try {
-      saveApplication({
+      const data = {
         ...form,
-        id: existing?.id || crypto.randomUUID(),
         jobTitle: form.jobTitle.trim(),
         company: form.company.trim(),
         contactEmail: form.contactEmail.trim(),
         notes: form.notes.trim(),
-      })
-
+      }
+      if (applicationId) await updateApplication(applicationId, data)
+      else await createApplication({ ...data, id: crypto.randomUUID() })
       navigate('/tracker')
     } catch {
       setErrors({
         general: 'Could not save the application. Please try again.',
       })
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -212,22 +232,8 @@ export default function ApplicationForm() {
     )
   }
 
-  if (applicationId && !existing) {
-    return (
-      <div className="rounded-xl border border-devtrack-border bg-devtrack-card p-6">
-        <h1 className="text-2xl font-bold">
-          Application not found
-        </h1>
-
-        <Link
-          to="/tracker"
-          className="mt-4 inline-block text-teal-700 dark:text-devtrack-mint"
-        >
-          Back to tracker
-        </Link>
-      </div>
-    )
-  }
+  if (loadError) return <div role="alert">{loadError} <Link to="/tracker">Back to tracker</Link></div>
+  if (!form) return <p role="status">Loading application form...</p>
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -362,9 +368,10 @@ export default function ApplicationForm() {
 
           <button
             type="submit"
+            disabled={saving}
             className="rounded-lg bg-teal-700 px-5 py-3 font-semibold text-white hover:bg-teal-800"
           >
-            {applicationId
+            {saving ? 'Saving...' : applicationId
               ? 'Update application'
               : 'Save application'}
           </button>
