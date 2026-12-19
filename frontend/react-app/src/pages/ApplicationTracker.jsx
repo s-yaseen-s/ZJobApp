@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  getApplications,
-  saveApplication,
   statuses,
   statusLabel,
 } from '../utils/applications.js'
+
+import { useApplications } from '../context/ApplicationsContext.jsx'
 
 const colors = {
   saved: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
@@ -17,7 +17,8 @@ const colors = {
 }
 
 export default function ApplicationTracker() {
-  const [applications, setApplications] = useState(getApplications)
+  const { applications, loading, error, refreshApplications, updateApplication, deleteApplication } = useApplications()
+  const [busy, setBusy] = useState(false)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [message, setMessage] = useState('')
@@ -29,16 +30,35 @@ export default function ApplicationTracker() {
         .toLowerCase()
         .includes(search.trim().toLowerCase())
     )
-    .sort((a, b) => b.dateApplied.localeCompare(a.dateApplied))
+    .sort((a, b) => (b.dateApplied || '').localeCompare(a.dateApplied || ''))
 
-  function updateStatus(app, status) {
+  async function updateStatus(app, status) {
+    setBusy(true)
     try {
-      setApplications(saveApplication({ ...app, status }))
+      await updateApplication(app.id, { status })
       setMessage('Status updated for ' + app.jobTitle + '.')
     } catch {
       setMessage('Could not save the status. Please try again.')
+    } finally {
+      setBusy(false)
     }
   }
+
+  async function remove(app) {
+    if (!window.confirm('Delete application for ' + app.jobTitle + '?')) return
+    setBusy(true)
+    try {
+      await deleteApplication(app.id)
+      setMessage('Application deleted.')
+    } catch {
+      setMessage('Could not delete the application. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (loading) return <p role="status">Loading applications...</p>
+  if (error) return <div role="alert">{error} <button onClick={refreshApplications}>Retry</button></div>
 
   return (
     <>
@@ -170,6 +190,7 @@ export default function ApplicationTracker() {
                   <td className="p-3">
                     <select
                       aria-label={'Status for ' + app.jobTitle}
+                      disabled={busy}
                       value={app.status}
                       onChange={e =>
                         updateStatus(app, e.target.value)
@@ -198,6 +219,10 @@ export default function ApplicationTracker() {
                     >
                       Edit
                     </Link>
+                    <button type="button" disabled={busy} onClick={() => remove(app)}
+                      className="ml-3 font-semibold text-red-700 hover:underline dark:text-red-300">
+                      Delete
+                    </button>
                   </td>
                 </tr>
               ))}
