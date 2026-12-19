@@ -1,27 +1,64 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import JobCard from '../components/JobCard.jsx'
 import JobFilters from '../components/JobFilters.jsx'
-import jobs from '../../../../backend/jobs.json'
-import mockData from '../../../../backend/mock-data.json'
+import { api } from '../services/api.js'
+import useJobFilters from '../hooks/useJobFilters.js'
 
-const defaultFilters = {
-  search: '',
-  employment: '',
-  experience: '',
-  workplace: '',
-  location: '',
-  salary: ''
-}
+export default function JobBoard({ savedJobIds = [], onSave }) {
+  const [jobs, setJobs] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [retryCount, setRetryCount] = useState(0)
 
-export default function JobBoard({ savedJobIds = mockData.savedJobIds, onSave }) {
-  const [filters, setFilters] = useState(defaultFilters)
-  const [sortBy, setSortBy] = useState('recent')
+  const {
+    filters,
+    setFilters,
+    sortBy,
+    setSortBy,
+    resetFilters
+  } = useJobFilters()
+
+  useEffect(() => {
+    let isActive = true
+
+    async function fetchJobs() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const data = await api.get('/jobs')
+
+        if (!Array.isArray(data)) {
+          throw new Error('Invalid jobs data received from the API.')
+        }
+
+        if (isActive) {
+          setJobs(data)
+        }
+      } catch (err) {
+        if (isActive) {
+          setError(err.message || 'Something went wrong while loading jobs.')
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchJobs()
+
+    return () => {
+      isActive = false
+    }
+  }, [retryCount])
+
   const search = filters.search.trim().toLowerCase()
 
   const filteredJobs = jobs.filter(job => {
     const matchesSearch =
-      job.title.toLowerCase().includes(search) ||
-      job.company.toLowerCase().includes(search)
+      (job.title || '').toLowerCase().includes(search) ||
+      (job.company || '').toLowerCase().includes(search)
 
     const matchesEmployment =
       !filters.employment || job.employmentType === filters.employment
@@ -35,28 +72,36 @@ export default function JobBoard({ savedJobIds = mockData.savedJobIds, onSave })
     const matchesLocation =
       !filters.location || job.location === filters.location
 
-    const minimumSalary = parseInt(job.salaryRange.replace('$', ''), 10)
+    const salaryMatch = String(job.salaryRange || '').match(/\d+/)
+    const minimumSalary = salaryMatch ? Number(salaryMatch[0]) : 0
 
     const matchesSalary =
       !filters.salary || minimumSalary >= Number(filters.salary)
 
-    return matchesSearch &&
+    return (
+      matchesSearch &&
       matchesEmployment &&
       matchesExperience &&
       matchesWorkplace &&
       matchesLocation &&
       matchesSalary
+    )
   })
 
   const sortedJobs = [...filteredJobs].sort((a, b) => {
-    if (sortBy === 'company') return a.company.localeCompare(b.company)
-    if (sortBy === 'title') return a.title.localeCompare(b.title)
-    return b.postedDate.localeCompare(a.postedDate)
+    if (sortBy === 'company') {
+      return (a.company || '').localeCompare(b.company || '')
+    }
+
+    if (sortBy === 'title') {
+      return (a.title || '').localeCompare(b.title || '')
+    }
+
+    return (b.postedDate || '').localeCompare(a.postedDate || '')
   })
 
-  function resetFilters() {
-    setFilters(defaultFilters)
-    setSortBy('recent')
+  function retryLoading() {
+    setRetryCount(previous => previous + 1)
   }
 
   return (
@@ -80,8 +125,13 @@ export default function JobBoard({ savedJobIds = mockData.savedJobIds, onSave })
           <div>
             <h2 className="text-xl font-bold">Available jobs</h2>
 
-            <p className="mt-1 text-sm text-devtrack-muted" aria-live="polite">
-              Showing {sortedJobs.length} of {jobs.length} jobs
+            <p
+              className="mt-1 text-sm text-devtrack-muted"
+              aria-live="polite"
+            >
+              {loading
+                ? 'Loading jobs...'
+                : `Showing ${sortedJobs.length} of ${jobs.length} jobs`}
             </p>
           </div>
 
@@ -92,6 +142,7 @@ export default function JobBoard({ savedJobIds = mockData.savedJobIds, onSave })
               value={sortBy}
               onChange={event => setSortBy(event.target.value)}
               className="rounded-lg border border-devtrack-border bg-devtrack-bg px-3 py-2"
+              disabled={loading || !!error}
             >
               <option value="recent">Most recent</option>
               <option value="company">Company name</option>
@@ -100,33 +151,72 @@ export default function JobBoard({ savedJobIds = mockData.savedJobIds, onSave })
           </label>
         </div>
 
-        <div className="space-y-4">
-          {sortedJobs.map(job => (
-            <JobCard
-              key={job.id}
-              job={job}
-              isSaved={savedJobIds.includes(job.id)}
-              onSave={onSave}
-            />
-          ))}
-        </div>
+        {loading && (
+          <div
+            className="rounded-xl border border-devtrack-border bg-devtrack-card p-8 text-center"
+            role="status"
+          >
+            <p className="font-semibold">Loading jobs...</p>
+            <p className="mt-2 text-sm text-devtrack-muted">
+              Please wait while we fetch the available jobs.
+            </p>
+          </div>
+        )}
 
-        {sortedJobs.length === 0 && (
-          <div className="rounded-xl border border-devtrack-border bg-devtrack-card p-8 text-center">
-            <h3 className="font-bold">No jobs found</h3>
+        {!loading && error && (
+          <div
+            className="rounded-xl border border-red-300 bg-devtrack-card p-8 text-center"
+            role="alert"
+          >
+            <h3 className="font-bold text-red-600">
+              Could not load jobs
+            </h3>
 
             <p className="mt-2 text-devtrack-muted">
-              Try changing your search or filters.
+              {error}
             </p>
 
             <button
               type="button"
-              onClick={resetFilters}
+              onClick={retryLoading}
               className="mt-4 rounded-lg bg-devtrack-teal px-4 py-2 font-semibold text-white"
             >
-              Reset filters
+              Try again
             </button>
           </div>
+        )}
+
+        {!loading && !error && (
+          <>
+            <div className="space-y-4">
+              {sortedJobs.map(job => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  isSaved={savedJobIds.includes(job.id)}
+                  onSave={onSave}
+                />
+              ))}
+            </div>
+
+            {sortedJobs.length === 0 && (
+              <div className="rounded-xl border border-devtrack-border bg-devtrack-card p-8 text-center">
+                <h3 className="font-bold">No jobs found</h3>
+
+                <p className="mt-2 text-devtrack-muted">
+                  Try changing your search or filters.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-4 rounded-lg bg-devtrack-teal px-4 py-2 font-semibold text-white"
+                >
+                  Reset filters
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
     </>
