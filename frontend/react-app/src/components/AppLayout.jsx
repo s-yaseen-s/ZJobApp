@@ -1,13 +1,15 @@
 import React from 'react'
-import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext.jsx'
+import { ThemeProvider, useTheme } from '../context/ThemeContext.jsx'
+import QuickSearch from './QuickSearch.jsx'
 
 const navigationLinks = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/jobs', label: 'Job board', end: true },
   { to: '/saved-jobs', label: 'Saved jobs' },
-  { to: '/tracker', label: 'Tracker' },
+  { to: '/tracker', label: 'Tracker', end: true },
+  { to: '/tracker/board', label: 'Board', end: true },
   { to: '/profile', label: 'Profile' },
 ]
 
@@ -22,16 +24,12 @@ function navLinkClass({ isActive }) {
 }
 
 export default function AppLayout() {
-  const { isAuthenticated, logout } = useAccount()
-  const [isDark, setIsDark] = useState(() => {
-    const savedTheme = localStorage.getItem('devtrack-theme')
-    return savedTheme ? savedTheme === 'dark' : false
-  })
+  return <ThemeProvider><LayoutContent /></ThemeProvider>
+}
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark)
-    localStorage.setItem('devtrack-theme', isDark ? 'dark' : 'light')
-  }, [isDark])
+function LayoutContent() {
+  const { isAuthenticated, logout } = useAccount()
+  const { isDark, toggleTheme } = useTheme()
 
   return (
     <div className="flex min-h-screen flex-col bg-devtrack-bg text-slate-900 antialiased dark:text-slate-100">
@@ -65,12 +63,13 @@ export default function AppLayout() {
                 {label}
               </NavLink>
             ))}
+            <QuickSearch />
             <button
               type="button"
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={isDark}
               className="rounded-lg border border-devtrack-border px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:text-slate-200 dark:hover:bg-slate-800"
-              onClick={() => setIsDark((current) => !current)}
+              onClick={toggleTheme}
             >
               {isDark ? 'Light' : 'Dark'}
             </button>

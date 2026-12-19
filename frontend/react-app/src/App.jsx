@@ -12,6 +12,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import ApplicationTracker from './pages/ApplicationTracker.jsx'
+import InteractiveBoard from './pages/InteractiveBoard.jsx'
 import ApplicationForm from './pages/ApplicationForm.jsx'
 import { useSavedJobs } from './context/SavedJobsContext.jsx'
 
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="saved-jobs" element={<SavedJobs />} />
           <Route path="tracker" element={<ApplicationTracker />} />
+          <Route path="tracker/board" element={<InteractiveBoard />} />
           <Route path="applications/new" element={<ApplicationForm key="new" />} />
           <Route path="applications/:applicationId/edit" element={<ApplicationForm key="edit" />} />
           <Route path="profile" element={<ProfilePage />} />
