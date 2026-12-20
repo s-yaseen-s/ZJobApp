@@ -2,60 +2,68 @@
 
 ## Current status
 
-The Render blueprint and Vercel project configuration are in the repository,
-but neither cloud deployment has been provisioned and verified. Do not present
-the default Render hostname or a Vercel URL as live until both are checked in
-their dashboards.
+Render has not been provisioned, and its setup flow requested payment details
+even after selecting the Free plan. Do not enter a card or continue with a paid
+plan. The recommended no-subscription path is Cloudflare Pages with a Pages
+Function and D1 database; its code and migrations are prepared but not deployed.
 
 | Service | Configuration | Verified live URL |
 | --- | --- | --- |
-| API | Render blueprint in `render.yaml` (`zjobapp-api`) | Pending deployment |
-| Frontend | Vercel configuration in `frontend/vercel.json` | Pending verification |
+| Cloudflare Pages | React frontend and `/api/*` Pages Function; D1 binding `DB` | Not deployed |
+| Vercel | Existing frontend deployment | [https://zjobapp.vercel.app](https://zjobapp.vercel.app) serves the React shell, but `/api/jobs` returns the app HTML instead of JSON |
+| PR preview | PR #21 Vercel deployment | Ready, but requires Vercel sign-in |
 
-The last recorded GitHub Actions run (run `50641342350`, commit `afce27c`)
-failed in both jobs. The available log endpoint returned 404, so the cause is
-unknown. Local test results are recorded in `docs/bonus-testing.pdf`.
+The latest GitHub Actions run (`50646888629`) did not start either job because
+GitHub reported that the account is locked due to a billing issue. This is an
+account restriction, not a test failure. The repository is public and the
+workflow uses standard GitHub-hosted runners. Local test results are recorded
+in `docs/bonus-testing.pdf`.
 
-## Provision Render API
+## Recommended: deploy on Cloudflare Pages
 
-1. Sign in to Render with the project owner's account and connect the
-   `s-yaseen-s/ZJobApp` GitHub repository.
-2. Create a Blueprint instance from the repository root and select
-   `render.yaml`.
-3. Use the `zjobapp-api` service definition and its configured Node runtime,
-   build command, start command, and `/jobs` health check. Do not add a paid
-   plan or billing details for this course demo.
-4. Wait for the service to become healthy. Record the actual HTTPS origin from
-   the Render dashboard.
-5. Verify `GET /jobs` and `GET /applications` return JSON with HTTP 200.
-6. If Render assigns a hostname other than
-   `https://zjobapp-api.onrender.com`, update the API rewrite in
-   `frontend/vercel.json` to the actual origin before deploying the frontend.
+Cloudflare's Free plan has a free usage allowance for Pages, Workers, and D1.
+Account signup requirements can vary; if Cloudflare asks for a payment card,
+stop and do not subscribe.
 
-The JSON Server database is a writable demo file, not a production database.
-Use only sample data; application changes may be lost on restart or redeploy.
-The project has simulated local authentication and the API has no
-server-enforced authorization.
+1. Create a D1 database named `devtrack-db` in the Cloudflare dashboard.
+2. In the D1 SQL console, execute `frontend/migrations/0001_schema.sql`, then
+   `frontend/migrations/0002_seed.sql`.
+3. Connect the `s-yaseen-s/ZJobApp` GitHub repository to a new Cloudflare Pages
+   project. Set the project root to `frontend`, build command to
+   `npm ci && npm run build`, and output directory to `react-app/dist`.
+4. In the Pages project's **Settings → Bindings → Add → D1 database
+   bindings**, add a binding named `DB` and select `devtrack-db`. Add the
+   binding to both Production and Preview environments if both are enabled.
+5. Deploy the branch containing the Pages Function and migrations.
+6. Verify `/api/jobs` and `/api/applications` return JSON, then use the app to
+   create, update, and delete an application.
 
-## Deploy the Vercel frontend
+The Pages Function is in `frontend/functions/api/[[path]].js`. The frontend
+already uses `/api` by default, so the Pages frontend and API are same-origin.
+`frontend/react-app/public/_routes.json` limits Function invocations to `/api/*`.
+The SQL migrations seed D1 from `backend/db.json`; if that seed data changes,
+regenerate the seed migration from the repository root with
+`node backend/scripts/generate-d1-seed.cjs`.
 
-1. Import the repository in Vercel and set the project root to `frontend`.
-2. Keep the configured install command, build command, and output directory
-   from `frontend/vercel.json`.
-3. Confirm that the `/api/:path*` external rewrite points to the actual Render
-   origin and appears before the SPA catch-all rewrite.
-4. Deploy the intended branch after the API is healthy.
-5. Record the actual Vercel production URL here and in the root README only
-   after confirming it loads the app.
+The API has no server-enforced authentication, matching the existing course
+demo. Use sample data only; never store real personal information.
 
-`VITE_API_URL` defaults to `/api`. Local Vite development proxies that path to
-JSON Server on port 3001; Vercel forwards it to Render.
+## Render and Vercel status
+
+The Render blueprint in `render.yaml` remains an unverified fallback. The
+Render service was not created, and the current signup flow asks for billing
+details, so do not proceed there.
+
+The existing Vercel deployment is not the recommended target for the new
+Pages Function. Vercel's `/api` rewrite still points to the unprovisioned
+Render hostname; keep using Vercel only as the existing preview until the
+Cloudflare Pages deployment is verified.
 
 ## Post-deployment verification
 
-- [ ] Render `/jobs` and `/applications` return JSON and HTTP 200.
-- [ ] Vercel homepage, `/jobs`, and a direct React route refresh load.
+- [ ] Cloudflare Pages homepage and a direct React route refresh load.
+- [ ] Pages `/api/jobs` and `/api/applications` return JSON and HTTP 200.
 - [ ] The Job Board displays API data and its browser requests return JSON.
 - [ ] Create, edit, change status, and delete an application using sample data.
 - [ ] Confirm browser console and network panel show no API errors.
-- [ ] Record the verified Render and Vercel URLs in the table above.
+- [ ] Record the verified Cloudflare Pages URL in the table above.

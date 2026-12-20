@@ -20,15 +20,17 @@ Branch: feature/maya-testing-ci-cd
 | Frontend | React 19 |
 | Build Tool | Vite 6.4.6 |
 | Routing | React Router |
-| Backend | JSON Server 0.17.4 |
-| Database | JSON file |
+| Local API | JSON Server 0.17.4 |
+| Local Database | JSON file |
+| Cloud API | Cloudflare Pages Function |
+| Cloud Database | Cloudflare D1 |
 | Runtime | Node.js 24 |
 | Package Manager | npm |
 | Frontend Testing | Vitest and React Testing Library |
 | Backend Testing | Node.js Test Runner |
 | Continuous Integration | GitHub Actions |
-| Frontend Hosting | Vercel |
-| Proposed Backend Hosting | Render |
+| Cloud Hosting | Cloudflare Pages |
+| Existing Preview | Vercel (API route unverified) |
 
 ## 3. Prerequisites
 
@@ -36,8 +38,8 @@ Branch: feature/maya-testing-ci-cd
 - Node.js 24
 - npm
 - GitHub repository access
-- Vercel account for frontend deployment
-- Render account if the proposed backend host is approved
+- Cloudflare account for deployment (do not enter payment details if requested)
+- GitHub account access to connect the repository to Pages
 
 Verify the local environment:
 
@@ -54,12 +56,21 @@ Verify the local environment:
     |-- backend/
     |   |-- db.json
     |   |-- package.json
-    |   `-- package-lock.json
+    |   |-- package-lock.json
+    |   `-- scripts/
+    |       `-- generate-d1-seed.cjs
     |-- frontend/
     |   |-- react-app/
+    |   |   |-- public/
+    |   |   |   `-- _routes.json
     |   |   |-- src/
     |   |   |-- index.html
     |   |   `-- vite.config.js
+    |   |-- functions/
+    |   |   `-- api/[[path]].js
+    |   |-- migrations/
+    |   |   |-- 0001_schema.sql
+    |   |   `-- 0002_seed.sql
     |   |-- package.json
     |   |-- package-lock.json
     |   |-- vitest.config.mjs
@@ -132,7 +143,7 @@ The .env.local file must not be committed.
 | Local development | /api |
 | Automated tests | /api |
 | CI build verification | /api |
-| Cloud deployment | Public backend HTTPS origin |
+| Cloudflare Pages | /api (same-origin Pages Function) |
 
 VITE_API_URL is included in the frontend build.
 
@@ -141,8 +152,8 @@ It is a public configuration value, not a secret.
 Changing the production API URL requires rebuilding
 or redeploying the frontend.
 
-The Vite development proxy is not available on
-a static production hosting service.
+The Vite development proxy is not available in production. Cloudflare Pages
+serves the API through `frontend/functions/api/[[path]].js`.
 
 ## 7. Automated Testing
 
@@ -268,56 +279,31 @@ The latest recorded remote run is `50641342350`; both jobs failed and
 the available log endpoint returned 404. Its cause is unknown. A successful
 remote run still needs to be recorded.
 
-## 10. Backend Deployment on Render
+## 10. Cloudflare Pages and D1 Deployment
 
-The repository includes:
+The recommended no-subscription deployment uses the React frontend and Pages
+Function from the `frontend` directory, with D1 storing jobs and applications.
+The Function is in `frontend/functions/api/[[path]].js`; its D1 binding name is
+`DB`. The schema and sample data are in `frontend/migrations/`.
 
-    render.yaml
+1. Create a D1 database named `devtrack-db`.
+2. Execute `0001_schema.sql` and then `0002_seed.sql` in the D1 SQL console.
+3. Connect the GitHub repository to a Cloudflare Pages project with root
+   directory `frontend`, build command `npm ci && npm run build`, and output
+   directory `react-app/dist`.
+4. Under the Pages project's **Settings → Bindings → Add → D1 database
+   bindings**, bind the D1 database as `DB` for both Production and Preview as
+   needed.
+5. Deploy, then verify `/api/jobs`, `/api/applications`, and application
+   create/update/delete operations.
 
-This blueprint defines the intended Node.js web service. The service has not
-been created or verified in Render; see `deployment/README.md` for current
-status and setup steps.
+Cloudflare signup requirements may vary. If a payment card is requested, stop;
+do not subscribe for this course demo. The API has no server-enforced
+authentication, so use sample data only.
 
-| Setting | Value |
-| --- | --- |
-| Service Name | zjobapp-api |
-| Root Directory | backend |
-| Runtime | Node.js |
-| Node Version | 24.22.1 |
-| Build Command | npm ci |
-| Start Command | npm start |
-| Health Check Path | /jobs |
-| Auto Deploy Trigger | checksPass |
-
-### 10.1 Deployment Procedure
-
-Follow the Render provisioning steps in `deployment/README.md`. Do not list
-the configured service name as a live URL until the actual service is healthy.
-
-The backend binds to 0.0.0.0 and uses the PORT
-environment variable supplied by the hosting service.
-
-### 10.2 Backend Verification
-
-Open the deployed service URL with:
-
-    /jobs
-    /applications
-
-Both endpoints should return JSON responses
-with HTTP status 200.
-
-Use demonstration data only.
-
-### 10.3 Database Persistence
-
-JSON Server stores application data in db.json.
-
-If the hosting filesystem is ephemeral, modifications
-may be lost after service restarts or redeployment.
-
-Persistent storage or a production database would
-be required for durable production data.
+The existing Render blueprint is not a verified deployment and should not be
+used if its setup flow asks for billing information. See `deployment/README.md`
+for current status and step-by-step deployment details.
 
 ## 11. Frontend Deployment on Vercel
 
@@ -336,12 +322,13 @@ The repository includes:
 | Output Directory | react-app/dist |
 | Node.js Version | 24.x |
 
-### 11.2 Deployment Procedure
+### 11.2 Deployment Status
 
-Follow the Vercel deployment steps in `deployment/README.md`. The frontend
-uses `/api` by default; `frontend/vercel.json` forwards that path to the
-Render origin configured in its API rewrite. Update that rewrite if Render
-assigns a different hostname. Do not use a localhost URL in a cloud build.
+Vercel remains an existing preview option, but its API rewrite still points to
+the unprovisioned Render service. The Cloudflare Pages deployment is the
+recommended target for the integrated frontend and API. Do not report either
+as fully verified until its live API and React routes pass the checks in
+`deployment/README.md`.
 
 ### 11.3 React Router Support
 
@@ -374,11 +361,9 @@ The intended workflow is:
         -> Hosting deployment
         -> Post-deployment verification
 
-The Render blueprint requests automatic deployment
-after successful CI checks.
-
-Vercel deployment behavior must be configured in
-the hosting project settings.
+Cloudflare Pages can deploy the connected GitHub branch independently of the
+repository's blocked GitHub Actions workflow. Configure the D1 binding in the
+Pages project settings before verifying the API.
 
 Repository branch protection should require successful
 frontend and backend CI checks before merging into main.
@@ -386,9 +371,9 @@ frontend and backend CI checks before merging into main.
 These repository and hosting settings require
 appropriate administrative permissions.
 
-The deployment configuration is prepared locally,
-but automatic cloud deployment has not been activated
-or verified. The last recorded CI run failed.
+The Cloudflare deployment configuration is prepared locally but has not been
+activated or verified. The last recorded GitHub Actions run was blocked before
+jobs started by an account billing restriction; it did not report test failures.
 
 ## 13. Post-Deployment Verification Checklist
 
@@ -415,17 +400,17 @@ These checks must be performed after actual deployment.
 
 ### Frontend cannot connect to the API
 
-- Confirm the backend service is running.
+- Confirm the D1 database is bound as `DB` in Cloudflare Pages.
 - Verify VITE_API_URL.
-- Confirm that the API URL uses HTTPS in production.
-- Check browser network requests and CORS behavior.
-- Redeploy after changing environment variables.
+- Confirm the Pages Function is deployed and `/api/*` routes are enabled.
+- Check browser network requests for API errors.
+- Redeploy after changing the build or Pages settings.
 
 ### Refreshing a React route returns 404
 
-- Confirm frontend/vercel.json is included.
-- Verify the Vercel root directory.
-- Check SPA rewrite configuration.
+- Confirm the Pages project's root directory is `frontend`.
+- Confirm the output directory is `react-app/dist`.
+- Check the Cloudflare Pages SPA fallback.
 
 ### Windows npm ci fails with EPERM
 
@@ -483,7 +468,7 @@ restore modified database contents.
 
 | Item | Status |
 | --- | --- |
-| Frontend automated tests | PASS - 55/55 |
+| Frontend automated tests | PASS - 62/62 |
 | Backend integration tests | PASS - 9/9 |
 | Manual smoke checks | PASS - 8/8 |
 | API connectivity checks | PASS - 2/2 |
@@ -491,8 +476,9 @@ restore modified database contents.
 | Production build | PASS |
 | Local CI simulation | PASS |
 | GitHub Actions workflow | Configured |
-| Vercel configuration | Prepared |
-| Render blueprint | Proposed and prepared |
+| Vercel configuration | Existing; API rewrite unverified |
+| Render blueprint | Prepared but not provisioned |
+| Cloudflare Pages Function and D1 schema | Prepared; not deployed |
 | Remote CI execution | Pending |
 | Live frontend deployment | Pending |
 | Live backend deployment | Pending |
@@ -504,8 +490,8 @@ DevTrack has successfully completed local testing,
 dependency verification, production build generation,
 and local CI simulation.
 
-The repository contains deployment configuration
-and instructions for the proposed cloud architecture.
+The repository contains the Cloudflare Pages Function, D1 migrations, and
+deployment instructions for the recommended cloud architecture.
 
 Live deployment requires team approval, hosting
 accounts, remote CI verification, environment

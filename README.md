@@ -169,10 +169,14 @@ Make sure you have Node.js 18 or higher and npm installed on your system.
 
 The React app uses React Router. The home page, job board, and job details are public. Dashboard, saved jobs, tracker, application forms, and profile routes require the simulated local authentication flow. Unauthenticated users are returned to their requested route after signing in.
 
-The local JSON Server database is in `backend/db.json`. It exposes `/jobs` and `/applications`; applications support GET, POST, PATCH, and DELETE. The shared `frontend/react-app/src/services/api.js` helper reads `VITE_API_URL` (default `/api`) and reports network and HTTP errors. In local development, Vite proxies `/api` to JSON Server; Vercel proxies `/api/*` to the Render service configured in `frontend/vercel.json`.
+The local JSON Server database is in `backend/db.json`. It exposes `/jobs` and `/applications`; applications support GET, POST, PATCH, and DELETE. The shared `frontend/react-app/src/services/api.js` helper reads `VITE_API_URL` (default `/api`) and reports network and HTTP errors. In local development, Vite proxies `/api` to JSON Server. The no-subscription deployment path is Cloudflare Pages with a Pages Function backed by D1; the API keeps the same `/api/*` contract and is same-origin with the frontend.
 
-The Render and Vercel configuration is prepared, but the cloud services have
-not been provisioned or verified. See [`deployment/README.md`](deployment/README.md)
-for the current deployment status and steps. The login flow is a course-demo
-simulation, not production authentication; the public JSON Server API is
-writable without authentication and must only contain sample data.
+The Vercel frontend is deployed at [zjobapp.vercel.app](https://zjobapp.vercel.app),
+but its current `/api/jobs` response is the SPA document instead of JSON. The
+PR preview is protected by Vercel sign-in. Render was not deployed because its
+signup flow requested billing details. Cloudflare configuration and setup
+steps are documented in [`deployment/README.md`](deployment/README.md); this
+deployment has not yet been verified live. GitHub Actions is presently blocked
+by an account billing restriction, not by failed tests. The login flow is a
+course-demo simulation, not production authentication; the API is writable
+without authentication and must only contain sample data.

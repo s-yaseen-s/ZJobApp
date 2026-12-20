@@ -1,0 +1,9 @@
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY NOT NULL,
+  data TEXT NOT NULL
+);
+
+CREATE TABLE applications (
+  id TEXT PRIMARY KEY NOT NULL,
+  data TEXT NOT NULL
+);
