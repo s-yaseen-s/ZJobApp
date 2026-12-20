@@ -40,12 +40,18 @@ describe('API service', () => {
     expect(API_BASE_URL).toBe('http://localhost:3001')
   })
 
-  it('rejects missing API configuration', async () => {
+  it('defaults to the same-origin API proxy when no URL is configured', async () => {
     vi.stubEnv('VITE_API_URL', '')
 
-    await expect(
-      import('../services/api')
-    ).rejects.toThrow('VITE_API_URL is required')
+    const { API_BASE_URL, api } = await import('../services/api')
+    mockResponse([])
+
+    expect(API_BASE_URL).toBe('/api')
+    await api.get('/jobs')
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/jobs',
+      expect.any(Object),
+    )
   })
 
   it('performs a GET request', async () => {
