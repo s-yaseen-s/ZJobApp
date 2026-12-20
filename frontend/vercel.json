@@ -6,6 +6,10 @@
   "outputDirectory": "react-app/dist",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://zjobapp-api.onrender.com/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

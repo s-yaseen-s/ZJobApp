@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import JobCard from '../components/JobCard.jsx'
 import JobFilters from '../components/JobFilters.jsx'
 import { api } from '../services/api.js'
 import useJobFilters from '../hooks/useJobFilters.js'
+import useDebouncedValue from '../hooks/useDebouncedValue.js'
 
 export default function JobBoard({ savedJobIds = [], onSave }) {
   const [jobs, setJobs] = useState([])
@@ -17,6 +18,7 @@ export default function JobBoard({ savedJobIds = [], onSave }) {
     setSortBy,
     resetFilters
   } = useJobFilters()
+  const debouncedSearch = useDebouncedValue(filters.search, 200)
 
   useEffect(() => {
     let isActive = true
@@ -53,52 +55,62 @@ export default function JobBoard({ savedJobIds = [], onSave }) {
     }
   }, [retryCount])
 
-  const search = filters.search.trim().toLowerCase()
+  const sortedJobs = useMemo(() => {
+    const search = debouncedSearch.trim().toLowerCase()
+    const filteredJobs = jobs.filter(job => {
+      const matchesSearch =
+        (job.title || '').toLowerCase().includes(search) ||
+        (job.company || '').toLowerCase().includes(search)
 
-  const filteredJobs = jobs.filter(job => {
-    const matchesSearch =
-      (job.title || '').toLowerCase().includes(search) ||
-      (job.company || '').toLowerCase().includes(search)
+      const matchesEmployment =
+        !filters.employment || job.employmentType === filters.employment
 
-    const matchesEmployment =
-      !filters.employment || job.employmentType === filters.employment
+      const matchesExperience =
+        !filters.experience || job.experienceLevel === filters.experience
 
-    const matchesExperience =
-      !filters.experience || job.experienceLevel === filters.experience
+      const matchesWorkplace =
+        !filters.workplace || job.workplaceType === filters.workplace
 
-    const matchesWorkplace =
-      !filters.workplace || job.workplaceType === filters.workplace
+      const matchesLocation =
+        !filters.location || job.location === filters.location
 
-    const matchesLocation =
-      !filters.location || job.location === filters.location
+      const salaryMatch = String(job.salaryRange || '').match(/\d+/)
+      const minimumSalary = salaryMatch ? Number(salaryMatch[0]) : 0
 
-    const salaryMatch = String(job.salaryRange || '').match(/\d+/)
-    const minimumSalary = salaryMatch ? Number(salaryMatch[0]) : 0
+      const matchesSalary =
+        !filters.salary || minimumSalary >= Number(filters.salary)
 
-    const matchesSalary =
-      !filters.salary || minimumSalary >= Number(filters.salary)
+      return (
+        matchesSearch &&
+        matchesEmployment &&
+        matchesExperience &&
+        matchesWorkplace &&
+        matchesLocation &&
+        matchesSalary
+      )
+    })
 
-    return (
-      matchesSearch &&
-      matchesEmployment &&
-      matchesExperience &&
-      matchesWorkplace &&
-      matchesLocation &&
-      matchesSalary
-    )
-  })
+    return filteredJobs.sort((a, b) => {
+      if (sortBy === 'company') {
+        return (a.company || '').localeCompare(b.company || '')
+      }
 
-  const sortedJobs = [...filteredJobs].sort((a, b) => {
-    if (sortBy === 'company') {
-      return (a.company || '').localeCompare(b.company || '')
-    }
+      if (sortBy === 'title') {
+        return (a.title || '').localeCompare(b.title || '')
+      }
 
-    if (sortBy === 'title') {
-      return (a.title || '').localeCompare(b.title || '')
-    }
-
-    return (b.postedDate || '').localeCompare(a.postedDate || '')
-  })
+      return (b.postedDate || '').localeCompare(a.postedDate || '')
+    })
+  }, [
+    jobs,
+    debouncedSearch,
+    filters.employment,
+    filters.experience,
+    filters.workplace,
+    filters.location,
+    filters.salary,
+    sortBy,
+  ])
 
   function retryLoading() {
     setRetryCount(previous => previous + 1)

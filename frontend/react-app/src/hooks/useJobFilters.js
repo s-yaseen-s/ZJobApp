@@ -21,6 +21,17 @@ function readFilters(searchParams) {
   return filters
 }
 
+/**
+ * Reads job filters and sort order from the current URL and keeps updates there.
+ *
+ * @returns {{
+ *   filters: typeof defaultFilters,
+ *   setFilters: (updater: typeof defaultFilters | ((filters: typeof defaultFilters) => typeof defaultFilters)) => void,
+ *   sortBy: string,
+ *   setSortBy: (value: string) => void,
+ *   resetFilters: () => void
+ * }}
+ */
 export default function useJobFilters() {
   const [searchParams, setSearchParams] = useSearchParams()
 
