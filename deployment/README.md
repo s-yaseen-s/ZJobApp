@@ -5,8 +5,12 @@
 Cloudflare Pages is live at `https://zjobapp.pages.dev`, deployed from
 `feature/phase4-completion-bonuses`. The homepage and a direct React route
 return the app shell; `/api/jobs` and `/api/applications` return JSON with 7
-jobs and 3 applications. Browser-rendered UI and live application CRUD still
-need verification.
+jobs and 3 applications. The job board, job details, tracker, and other main
+routes have been checked in the browser. Live application create, inline status
+update, edit, and delete were verified with a temporary sample record; it was
+deleted afterward and the original three applications remain. The dashboard
+rendered, though Recharts emitted chart sizing warnings during an earlier
+check.
 
 | Service | Configuration | Verified live URL |
 | --- | --- | --- |
@@ -67,7 +71,7 @@ Cloudflare Pages deployment is verified.
 
 - [x] Cloudflare Pages homepage and `/jobs/job-2` return the React app shell.
 - [x] Pages `/api/jobs` and `/api/applications` return JSON (7 jobs, 3 applications).
-- [ ] The Job Board displays API data and its browser requests return JSON.
-- [ ] Create, edit, change status, and delete an application using sample data.
+- [x] The Job Board displays API data; search and job details were checked in the browser.
+- [x] Create, edit, change status, and delete an application using sample data; the temporary record was removed.
 - [ ] Confirm browser console and network panel show no API errors.
 - [x] Record the verified Cloudflare Pages URL in the table above.

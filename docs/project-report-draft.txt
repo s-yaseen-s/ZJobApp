@@ -1,0 +1,102 @@
+SW 302 Course Project Report
+DevTrack: Developer Job Application Tracker
+
+Team members: Yaseen S., Shehab M., Mariam, Maya
+Course: User Interface Development
+Term: Fall 2026
+
+Team report draft
+
+The course brief asks for a five-to-seven-page project report. This draft uses the project information currently documented in the repository and the team roles confirmed by the team. The team should review the technical details and make sure everyone can explain the work described here.
+
+1. Project overview
+
+DevTrack is a web application for keeping track of software job applications. The idea came from a common problem: when someone applies to several jobs, the details can end up scattered across emails, browser bookmarks, notes, and spreadsheets. It becomes easy to forget when an application was sent, what stage it is at, or when to follow up.
+
+DevTrack brings those details into one place. A user can browse sample job listings, search and filter them, save interesting jobs, and record applications in a tracker. The tracker keeps the job title, company, application date, current status, contact information, follow-up date, and notes together. A dashboard gives a quick view of application progress.
+
+The project is intended as a course demonstration, not as a production employment service. The listings and applications use sample data. The current sign-in flow is simulated in the browser, and the deployed API does not enforce user authentication. For that reason, the live version should only be used with sample information, not real personal or job-search data.
+
+2. Goals and scope
+
+The main goal was to build a complete, usable interface rather than a collection of unrelated screens. The pages share navigation and visual patterns so a user can move from a job listing to its details and then to the application tracker without losing context.
+
+The project also gave the team practice with React components, client-side navigation, state, forms, data fetching, testing, version control, and deployment. The course brief asks for a working frontend connected to real or simulated data, CRUD behavior, and clear handling of loading and error cases. DevTrack addresses these goals through a React application and an API that stores job and application records.
+
+The work focused on the job-search workflow. It does not attempt to provide resume writing, employer accounts, real job-board integrations, or secure multi-user data separation. Those features would require additional design, data sources, and security work beyond the current course scope.
+
+3. Main features and user experience
+
+The home page introduces DevTrack and points users toward the job board. The dashboard summarizes applications by status and presents the information visually. This is meant to help a user see their overall progress without opening every application one by one.
+
+The job board displays the available sample listings. Users can search listings and narrow them using filters such as location, workplace type, experience level, employment type, and salary. Sorting and saved-job actions help users manage the list. Selecting a listing opens a details page with its description, requirements, skills, and other job information.
+
+The application tracker is the main working area. A user can create an application, edit its details, change its status, search or filter the list, and delete an entry. Applications can also be viewed in a board-style pipeline. Follow-up dates and notes are included so that the tracker is useful for more than just recording a job title.
+
+Other parts of the interface include saved jobs, a profile page, light and dark themes, and a quick-search dialog. These features make the application easier to navigate and give the project a more complete feel. The team should confirm which of these features it wants to demonstrate and make sure each presenter understands the behavior.
+
+4. Implementation and data
+
+The frontend is built with React 19 and Vite. React Router handles page navigation, and Tailwind CSS is used for styling. Shared layout and interface components are used across pages. The job board also uses reusable filtering logic, and the application includes lazy-loaded page modules to keep route code separated.
+
+During local development, the application can use JSON Server as a mock REST API. The frontend calls the API through a shared service and uses the same general routes for jobs and applications. Application records support create, update, and delete operations as well as reads.
+
+For the deployed version, Cloudflare Pages hosts the React frontend and a Pages Function handles API requests. Cloudflare D1 stores the sample data. The frontend and API use the same origin and the API keeps the /api route structure used by the app. The live project currently returns seven sample jobs and three seeded applications.
+
+The earlier Vercel deployment is not the active deployment because its API path does not currently return the API data correctly. Render was not set up after its signup flow requested payment details. Cloudflare Pages is the active deployment for the project demonstration.
+
+5. Testing and results
+
+The project has frontend tests using Vitest and React Testing Library, along with backend integration tests using the Node.js test runner. The latest recorded local results are 62 passing frontend tests and 9 passing backend tests. The production frontend build completed successfully. These are local results; the team should not describe the remote GitHub Actions workflow as passing because the latest recorded run did not start its jobs due to an account billing restriction.
+
+A live browser check confirmed that the main pages load and that the jobs and applications APIs return the expected sample data. The job board search returned the expected Pixel Studio listing, the job details page opened, and the tracker showed the three seeded applications.
+
+The live application workflow was also checked with a temporary sample record. Creating the record, changing its status, editing its fields, and deleting it all worked. The temporary record was removed afterward, and the API returned to the original three applications. No test application was left in the live database.
+
+During a dashboard check, the page rendered, but Recharts emitted chart sizing warnings. The team should verify the dashboard at the screen sizes used for the presentation and decide whether the chart container needs adjustment. This report does not treat the warning as resolved.
+
+6. Limitations and future improvements
+
+The most important limitation is authentication. Registration and login are simulated in the frontend and are not backed by a secure authentication service. The deployed API also does not associate records with authenticated users. This is acceptable only for a sample course demonstration; it would need to be redesigned before the application could store real user data.
+
+The application uses a small sample dataset, so its search, dashboard, and filtering experience has not been evaluated with a large number of real job listings. The dashboard chart sizing warning should be checked. The team could also improve the experience with stronger validation messages, more empty and loading states, and accessibility testing with keyboard and screen-reader workflows.
+
+If the project continued, the next steps would be to add real user authentication and per-user access controls, connect a maintained job data source, improve chart responsiveness, and conduct usability testing with people who are actively applying for jobs. These are future improvements, not features that should be described as already complete.
+
+7. Team contributions
+
+The team divided work across the main parts of the application. Each member focused on a different group of pages, while the finished project connects those pages through shared navigation, data, and visual patterns.
+
+Yaseen S.
+
+Yaseen worked on the landing, authentication, and profile areas, including shared account state and local browser storage. This work gives users an entry point to DevTrack and keeps account and profile information available as they move between pages. It also connects the account-related screens to the rest of the application.
+
+Shehab M.
+
+Shehab worked on the dashboard and job board. The dashboard presents application progress in a visual summary, while the job board helps users browse, search, and filter opportunities. Together, these pages cover two early steps in the workflow: finding a job and getting an overview of active applications.
+
+Mariam
+
+Mariam worked on the job details view and saved jobs page. The details view gives users more information before they decide whether to apply, and the saved jobs page keeps interesting listings easy to find again. These pages extend the job board rather than making users rely on memory or browser bookmarks.
+
+Maya
+
+Maya worked on the add/edit application form and application tracker. The form captures details such as the job title, company, status, dates, and notes. The tracker then gives users a place to review and update those applications as they move through the hiring process.
+
+As a team, we used a shared GitHub repository and divided work around connected parts of the same application. The separate areas helped the team make progress in parallel, but the project still needed shared decisions about navigation, data, and visual consistency. Every member should be ready to explain how their work fits into the full user journey.
+
+8. Challenges and lessons learned
+
+One practical challenge was connecting the frontend to an API that worked both locally and after deployment. The team used JSON Server during local development and added a Cloudflare Pages Function backed by D1 for the deployed version. The database binding had to be configured correctly before the deployed API could read data. This showed that a successful frontend build does not by itself prove that the complete application is working; the API and database connection need to be checked as well.
+
+Another lesson was the value of testing the user flow instead of checking only individual pages. A job listing is most useful when a user can inspect it, save it, and then manage an application from the tracker. Testing the whole path made it easier to catch issues that would not be obvious from a screenshot.
+
+The team also learned that deployment choices have practical constraints. A service may advertise a free option but still request payment details during setup. In this case the team chose a deployment path that could host the frontend and API together without entering payment information. This decision should be described as a project constraint, not as a general guarantee that a hosting provider will never change its policies.
+
+9. Conclusion
+
+DevTrack brings job discovery and application tracking into one small web application. It has a React interface, sample job data, a dashboard, job details, saved jobs, and application tracking with create, edit, status update, and delete workflows. It is deployed on Cloudflare Pages with a D1-backed API and has local automated test coverage.
+
+The project meets its main course purpose of demonstrating an interactive, data-connected frontend, while also showing areas that need more work before any real-world use. The simulated authentication and public sample API mean it should remain a demonstration. The next steps for the team are to verify the dashboard warning, rehearse the presentation, and make sure every member can explain the parts of the system they helped build.
+
+Before submission, check the team member names, confirm the facts and test results against the current repository, and format the final copy to meet the instructor's five-to-seven-page requirement.

@@ -1,0 +1,46 @@
+DevTrack team presentation script
+Target length: about 6 minutes
+
+Before recording, open the live app at https://zjobapp.pages.dev and use only the sample data. Authentication is simulated, so do not enter real personal information. The notes in parentheses are screen directions, not spoken lines.
+
+Yaseen S. - Introduction and account experience
+
+(Show the landing page.)
+
+Hi, we are presenting DevTrack, our developer job application tracker. When you apply to several jobs, the details can quickly get spread across emails, browser bookmarks, and notes. It is easy to forget when you applied, what stage you reached, or when you planned to follow up. We wanted to make those details easier to manage in one place.
+
+I worked on the landing, authentication, and profile areas, as well as shared account state and local browser storage. The landing page introduces the app, and the account and profile pages connect the user experience across the rest of the site. For this course demonstration, sign-in is simulated. It is not a production authentication system, so we use sample information only.
+
+I'll hand over to Shehab to show how a user finds jobs and checks their progress.
+
+Shehab M. - Dashboard and job board
+
+(Open the dashboard, then the job board.)
+
+The dashboard gives a quick overview of application progress. Instead of opening every record, a user can look at the status summaries and charts to see how their applications are moving through the process.
+
+I worked on the dashboard and the job board. The board contains sample job listings, and users can search and filter them by details such as workplace type, location, experience level, employment type, and salary. For example, we can search for Pixel Studio and narrow the list to its Junior Frontend Developer role. The filters are there to help users get to a relevant listing without scrolling through everything.
+
+When a user finds an interesting role, they can open its details. Mariam will show what that page provides and how saved jobs fit into the flow.
+
+Mariam - Job details and saved jobs
+
+(Open the Pixel Studio job details page, then show Saved Jobs.)
+
+The job details page gives more context before someone decides what to do next. It shows the description, responsibilities, required skills, work arrangement, and salary information when it is available. That way, the user can review the role instead of relying only on the short card in the job board.
+
+I worked on the job details view and saved jobs page. Saving a job gives the user a simple way to return to a listing later. It is useful when someone wants to compare a few roles or is not ready to add an application yet. These pages are connected to the job board, so users can browse, inspect a role, and keep it for later without losing track of it.
+
+Once someone decides to apply, the next step is recording that application. Maya will walk through the tracker.
+
+Maya - Application tracker, data, and conclusion
+
+(Open the tracker. Show the status filter and, if time permits, the board view.)
+
+The tracker is where users keep application details together. The form supports a job title, company, date applied, status, contact email, follow-up date, and notes. The tracker shows those records in a table, and users can search or filter by status. They can also change an application's status, edit its details, or delete it. There is also a board view for looking at applications by stage.
+
+I worked on the add and edit application form and the tracker. We tested the live workflow with a temporary sample record: create, edit, change status, and delete all worked. We deleted that record after the test, so the live database is back to its original three sample applications.
+
+The frontend uses React, React Router, and Tailwind CSS. Locally, it can use JSON Server. The live version is hosted on Cloudflare Pages, with a Pages Function connected to a D1 database. Our local checks included 62 frontend tests, 9 backend tests, and a successful production build. The deployed API currently returns seven sample jobs and three sample applications.
+
+One limitation is that authentication is simulated and the sample API does not provide production user security. We would add real authentication and per-user access controls before using this with real job-search information. Overall, DevTrack brings job discovery and application tracking into one workflow. Thanks for watching.
