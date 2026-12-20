@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: zjobapp-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /jobs
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"

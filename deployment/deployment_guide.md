@@ -1,78 +1,526 @@
-# DevTrack — Manual Testing & QA Report
+# DevTrack (ZJobApp) — Deployment and CI/CD Guide
 
-**Test Date:** October 24, 2026
+## 1. Overview
 
-**QA Team Lead:** MAYA-P-code
+DevTrack is a React-based job application tracking
+system connected to a JSON Server REST API.
 
-**Testing Environment:** Windows 11, iOS 18, Android 15
+This guide describes local setup, production builds,
+continuous integration, and the proposed cloud
+deployment configuration.
 
-**Browsers Tested:** Google Chrome (v130), Mozilla Firefox (v131), Microsoft Edge (v130)
+Prepared by: Maya Aboamer
+Date: December 19, 2026
+Branch: feature/maya-testing-ci-cd
 
-## 🎯 Testing Objectives & Scope
+## 2. Technology Stack
 
-The objective of this manual testing cycle was to verify functional integrity, cross-browser compatibility, responsive reflow across device breakpoints, visual hierarchy, form validations, and WCAG accessibility standards across all 10 pages of the DevTrack web application.
+| Component | Technology |
+| --- | --- |
+| Frontend | React 19 |
+| Build Tool | Vite 6.4.6 |
+| Routing | React Router |
+| Backend | JSON Server 0.17.4 |
+| Database | JSON file |
+| Runtime | Node.js 24 |
+| Package Manager | npm |
+| Frontend Testing | Vitest and React Testing Library |
+| Backend Testing | Node.js Test Runner |
+| Continuous Integration | GitHub Actions |
+| Frontend Hosting | Vercel |
+| Proposed Backend Hosting | Render |
 
-## 🧪 Comprehensive Test Cases & Results Matrix
+## 3. Prerequisites
 
-### 1. Navigation & Authentication Workflows
+- Git
+- Node.js 24
+- npm
+- GitHub repository access
+- Vercel account for frontend deployment
+- Render account if the proposed backend host is approved
 
-| Test ID | Module | Description | Expected Outcome | Status | 
-| ----- | ----- | ----- | ----- | ----- | 
-| **TC-NAV-01** | Header Nav | Click top navigation links on desktop view | Smooth transition between pages with active route highlighted | **PASS** | 
-| **TC-NAV-02** | Mobile Nav | Toggle hamburger menu icon on mobile view (<640px) | Navigation drawer expands and collapses cleanly | **PASS** | 
-| **TC-AUTH-01** | Login Form | Submit `login.html` with empty fields | HTML5 native validation triggers on required inputs | **PASS** | 
-| **TC-AUTH-02** | Login Form | Input valid credentials and submit | Redirects user to `dashboard.html` | **PASS** | 
-| **TC-AUTH-03** | Register | Fill `register.html` form with mismatched passwords | Show field-level password validation error | **PASS** | 
+Verify the local environment:
 
-### 2. Dashboard & Analytics (`dashboard.html`)
+    node --version
+    npm --version
+    git --version
 
-| Test ID | Module | Description | Expected Outcome | Status | 
-| ----- | ----- | ----- | ----- | ----- | 
-| **TC-DASH-01** | Summary Metrics | Verify numbers for Saved, Applied, Interviews, Offers | Displays numerical values from `backend/mock-data.json` | **PASS** | 
-| **TC-DASH-02** | Funnel Chart | Inspect visual stage progress bars | Stage bars scale proportionally to active counts | **PASS** | 
-| **TC-DASH-03** | Recent Activity | Click "View Details" on recent application table row | Opens corresponding application item details | **PASS** | 
+## 4. Repository Structure
 
-### 3. Job Board & Search (`job-board.html`)
+    ZJobApp/
+    |-- .github/
+    |   `-- workflows/
+    |       `-- ci.yml
+    |-- backend/
+    |   |-- db.json
+    |   |-- package.json
+    |   `-- package-lock.json
+    |-- frontend/
+    |   |-- react-app/
+    |   |   |-- src/
+    |   |   |-- index.html
+    |   |   `-- vite.config.js
+    |   |-- package.json
+    |   |-- package-lock.json
+    |   |-- vitest.config.mjs
+    |   `-- vercel.json
+    |-- tests/
+    |   |-- api.test.cjs
+    |   `-- manual_test_report.md
+    |-- deployment/
+    |   `-- deployment_guide.md
+    `-- render.yaml
 
-| Test ID | Module | Description | Expected Outcome | Status | 
-| ----- | ----- | ----- | ----- | ----- | 
-| **TC-JOB-01** | Job Search | Enter keyword (e.g., "React") into search bar | Filters job card list down to matching roles | **PASS** | 
-| **TC-JOB-02** | Filter Sidebar | Toggle workplace filter (Remote / Hybrid / On-site) | Refreshes job list based on selected filter options | **PASS** | 
-| **TC-JOB-03** | Bookmark Toggle | Click bookmark icon on a job posting card | Icon toggles fill state and updates saved counter | **PASS** | 
+## 5. Local Development Setup
 
-### 4. Job Details & Application Form (`job-details.html`, `add-application.html`)
+### 5.1 Clone the Repository
 
-| Test ID | Module | Description | Expected Outcome | Status | 
-| ----- | ----- | ----- | ----- | ----- | 
-| **TC-DET-01** | Job Details | Verify salary, location, and requirements layout | Sidebar and main overview align correctly in 2-column grid | **PASS** | 
-| **TC-DET-02** | Action CTA | Click "Apply Now" button on job detail page | Navigates to `add-application.html` with role pre-filled | **PASS** | 
-| **TC-FORM-01** | Add App Form | Submit job application form with valid details | Saves entry to application pipeline and redirects to tracker | **PASS** | 
-| **TC-FORM-02** | Edit App Form | Modify existing application stage dropdown value | Tracker pipeline updates stage status without data loss | **PASS** | 
+    git clone https://github.com/s-yaseen-s/ZJobApp.git
+    cd ZJobApp
 
-### 5. Application Tracker Pipeline (`tracker.html`)
+### 5.2 Start the Backend
 
-| Test ID | Module | Description | Expected Outcome | Status | 
-| ----- | ----- | ----- | ----- | ----- | 
-| **TC-TRK-01** | Pipeline View | Inspect stage columns (Applied, Screening, Interview, Offer) | Application cards render within correct column containers | **PASS** | 
-| **TC-TRK-02** | Column Counts | Verify stage badge counter totals | Badge numbers match total count of cards in each column | **PASS** | 
+Open the first terminal:
 
-### 6. Accessibility & Responsive Verification
+    cd backend
+    npm ci
+    npm run dev
 
-| Test ID | Module | Description | Expected Outcome | Status | 
-| ----- | ----- | ----- | ----- | ----- | 
-| **TC-A11Y-01** | Keyboard Nav | Navigate full site using `Tab`, `Shift+Tab`, and `Enter` | Focus rings visible on all interactive buttons and links | **PASS** | 
-| **TC-A11Y-02** | Contrast | Inspect text contrast using Lighthouse / WebAIM tools | Text meets minimum 4.5:1 contrast ratio against backgrounds | **PASS** | 
-| **TC-RESP-01** | Mobile View | Test layout on iPhone 14 Pro (393px width) | No horizontal scrolling; components stack vertically | **PASS** | 
-| **TC-RESP-02** | Tablet View | Test layout on iPad Air (820px width) | Dashboard grid reflows cleanly to 2 columns | **PASS** | 
+The backend runs at:
 
-## 📋 QA Sign-Off Summary
+    http://127.0.0.1:3001
 
-* **Total Test Cases Executed:** 18
+Available API endpoints:
 
-* **Passed:** 18
+    GET    /jobs
+    GET    /jobs/:id
+    GET    /applications
+    GET    /applications/:id
+    POST   /applications
+    PATCH  /applications/:id
+    DELETE /applications/:id
 
-* **Failed:** 0
+### 5.3 Configure the Frontend
 
-* **Critical / Blocker Bugs Outstanding:** 0
+Open a second terminal from the repository root:
 
-**Conclusion:** DevTrack meets all functional, design, responsive, and accessibility requirements for Phase 2 prototype submission.
+    cd frontend
+    npm ci
+    cp react-app/.env.example react-app/.env.local
+
+For Git Bash, configure the local API proxy:
+
+    printf 'VITE_API_URL=/api\n' > react-app/.env.local
+
+Start the frontend:
+
+    npm run dev
+
+Open:
+
+    http://localhost:5173
+
+The Vite development proxy forwards /api requests
+to http://127.0.0.1:3001.
+
+The .env.local file must not be committed.
+
+## 6. Environment Configuration
+
+| Environment | VITE_API_URL |
+| --- | --- |
+| Local development | /api |
+| Automated tests | /api |
+| CI build verification | /api |
+| Cloud deployment | Public backend HTTPS origin |
+
+VITE_API_URL is included in the frontend build.
+
+It is a public configuration value, not a secret.
+
+Changing the production API URL requires rebuilding
+or redeploying the frontend.
+
+The Vite development proxy is not available on
+a static production hosting service.
+
+## 7. Automated Testing
+
+### 7.1 Frontend Tests
+
+From the repository root:
+
+    cd frontend
+    npm ci
+    npm test
+
+Expected result from the verified testing cycle:
+
+    Test Files: 7 passed
+    Tests: 55 passed
+
+### 7.2 Backend Integration Tests
+
+From the repository root:
+
+    cd backend
+    npm ci
+    cd ..
+    node --test tests/api.test.cjs
+
+Expected result:
+
+    Tests: 9
+    Passed: 9
+    Failed: 0
+
+The backend test suite uses an isolated temporary
+database and port 3002.
+
+### 7.3 Dependency Security Audits
+
+Run in both frontend and backend directories:
+
+    npm audit
+    npm audit --omit=dev
+
+Both dependency audits reported zero vulnerabilities
+during the December 19, 2026 testing cycle.
+
+## 8. Production Build
+
+From the frontend directory:
+
+    VITE_API_URL=/api npm run build
+
+Generated files:
+
+    frontend/react-app/dist/index.html
+    frontend/react-app/dist/assets/
+
+This command verifies build compilation.
+
+For a functional production build, replace /api
+with the actual public API origin unless the hosting
+environment provides an appropriate reverse proxy.
+
+For a local production preview with the backend running:
+
+    VITE_API_URL=http://127.0.0.1:3001 npm run build
+    npm run preview
+
+## 9. Continuous Integration
+
+Workflow file:
+
+    .github/workflows/ci.yml
+
+The workflow is configured to run on:
+
+- Pushes to main.
+- Pushes to feature branches.
+- Pull requests targeting main.
+- Manual workflow execution.
+
+### 9.1 Frontend CI Job
+
+1. Checkout source code.
+2. Set up Node.js 24.
+3. Restore npm dependency cache.
+4. Install dependencies using npm ci.
+5. Run frontend automated tests.
+6. Audit dependencies.
+7. Build the frontend.
+8. Upload the generated build artifact.
+
+### 9.2 Backend CI Job
+
+1. Checkout source code.
+2. Set up Node.js 24.
+3. Restore npm dependency cache.
+4. Install backend dependencies.
+5. Execute backend integration tests.
+6. Audit backend dependencies.
+
+Both jobs must succeed for the overall workflow
+to report success.
+
+The audit steps fail for high or critical
+dependency vulnerabilities.
+
+### 9.3 Build Artifact
+
+Artifact name:
+
+    zjobapp-frontend-build
+
+Retention period:
+
+    14 days
+
+The artifact is intended for build verification.
+It is not a live deployment.
+
+### 9.4 CI Verification Status
+
+Local CI simulation: PASS.
+
+Remote GitHub Actions execution:
+Pending verification after pushing the branch.
+
+## 10. Proposed Backend Deployment on Render
+
+The repository includes:
+
+    render.yaml
+
+This blueprint defines a proposed Node.js web service.
+
+| Setting | Value |
+| --- | --- |
+| Service Name | zjobapp-api |
+| Root Directory | backend |
+| Runtime | Node.js |
+| Node Version | 24.22.1 |
+| Build Command | npm ci |
+| Start Command | npm start |
+| Health Check Path | /jobs |
+| Auto Deploy Trigger | checksPass |
+
+### 10.1 Deployment Procedure
+
+1. Obtain team approval for the backend hosting platform.
+2. Connect the GitHub repository to Render.
+3. Import the render.yaml blueprint.
+4. Review the service configuration and hosting plan.
+5. Confirm runtime version availability.
+6. Select the intended deployment branch.
+7. Create the service.
+8. Wait for successful startup and health checks.
+9. Copy the public HTTPS service URL.
+
+The backend binds to 0.0.0.0 and uses the PORT
+environment variable supplied by the hosting service.
+
+### 10.2 Backend Verification
+
+Open the deployed service URL with:
+
+    /jobs
+    /applications
+
+Both endpoints should return JSON responses
+with HTTP status 200.
+
+Use demonstration data only.
+
+### 10.3 Database Persistence
+
+JSON Server stores application data in db.json.
+
+If the hosting filesystem is ephemeral, modifications
+may be lost after service restarts or redeployment.
+
+Persistent storage or a production database would
+be required for durable production data.
+
+## 11. Frontend Deployment on Vercel
+
+The repository includes:
+
+    frontend/vercel.json
+
+### 11.1 Project Configuration
+
+| Setting | Value |
+| --- | --- |
+| Framework | Vite |
+| Root Directory | frontend |
+| Install Command | npm ci |
+| Build Command | npm run build |
+| Output Directory | react-app/dist |
+| Node.js Version | 24.x |
+
+### 11.2 Deployment Procedure
+
+1. Import the GitHub repository into Vercel.
+2. Set the root directory to frontend.
+3. Confirm the build settings.
+4. Allow access to required repository files outside
+   the root directory, including backend/mock-data.json.
+5. Open the project environment variable settings.
+6. Add VITE_API_URL.
+7. Set its value to the actual backend HTTPS origin.
+8. Select the intended production branch.
+9. Deploy the frontend.
+10. Open the generated deployment URL.
+
+No localhost URL should be used for cloud deployment.
+
+### 11.3 React Router Support
+
+The Vercel configuration rewrites application
+routes to index.html.
+
+React Router then handles the requested route.
+
+This supports direct navigation and refreshes on
+routes such as:
+
+    /jobs
+    /dashboard
+    /tracker
+    /saved-jobs
+    /profile
+
+Protected routes continue to use the existing
+RequireAuth component.
+
+## 12. Continuous Delivery and Deployment
+
+The intended workflow is:
+
+    Feature branch
+        -> Pull request
+        -> GitHub Actions CI
+        -> Successful checks
+        -> Review and merge
+        -> Hosting deployment
+        -> Post-deployment verification
+
+The Render blueprint requests automatic deployment
+after successful CI checks.
+
+Vercel deployment behavior must be configured in
+the hosting project settings.
+
+Repository branch protection should require successful
+frontend and backend CI checks before merging into main.
+
+These repository and hosting settings require
+appropriate administrative permissions.
+
+The deployment configuration is prepared locally,
+but automatic cloud deployment has not been activated
+or verified.
+
+## 13. Post-Deployment Verification Checklist
+
+- [ ] Backend health check succeeds.
+- [ ] GET /jobs returns HTTP 200.
+- [ ] GET /applications returns HTTP 200.
+- [ ] Frontend homepage loads.
+- [ ] Job Board retrieves jobs.
+- [ ] Job Details displays the selected job.
+- [ ] Authentication demonstration works.
+- [ ] Dashboard loads.
+- [ ] Application creation works.
+- [ ] Application editing works.
+- [ ] Application status updates work.
+- [ ] Application deletion works.
+- [ ] Direct route refresh works.
+- [ ] Browser console has no blocking errors.
+- [ ] Network requests use the public HTTPS API.
+- [ ] Cross-origin API requests succeed.
+
+These checks must be performed after actual deployment.
+
+## 14. Troubleshooting
+
+### Frontend cannot connect to the API
+
+- Confirm the backend service is running.
+- Verify VITE_API_URL.
+- Confirm that the API URL uses HTTPS in production.
+- Check browser network requests and CORS behavior.
+- Redeploy after changing environment variables.
+
+### Refreshing a React route returns 404
+
+- Confirm frontend/vercel.json is included.
+- Verify the Vercel root directory.
+- Check SPA rewrite configuration.
+
+### Windows npm ci fails with EPERM
+
+- Stop running development servers.
+- Check for running esbuild processes.
+- Release the file lock.
+- Remove the incomplete node_modules directory.
+- Run npm ci again.
+
+Do not delete package-lock.json as a workaround.
+
+### Vitest or Vite command is not recognized
+
+Confirm that npm ci completed successfully.
+
+An interrupted installation may leave node_modules
+incomplete.
+
+### Backend application data disappears
+
+Check whether the hosting filesystem is ephemeral.
+
+JSON Server is intended for demonstration purposes.
+
+## 15. Rollback Strategy
+
+If a deployment introduces a regression:
+
+1. Identify the last verified working commit.
+2. Review CI and deployment logs.
+3. Restore the previous successful hosting deployment
+   where supported.
+4. Revert the faulty changes through Git.
+5. Run CI again.
+6. Redeploy the corrected version.
+7. Repeat post-deployment verification.
+
+Rolling back application code does not necessarily
+restore modified database contents.
+
+## 16. Security and Known Limitations
+
+- Authentication uses localStorage for demonstration.
+- JSON Server does not enforce per-user authorization.
+- The public API must not contain sensitive user data.
+- Dependency audits do not guarantee application security.
+- VITE-prefixed environment variables are public.
+- Real secrets must not be committed to Git.
+- Persistent production database storage is not configured.
+- Full browser end-to-end testing has not been performed.
+- The JavaScript bundle size warning remains non-blocking.
+- Remote CI and live deployment require verification.
+
+## 17. Final Deployment Readiness Status
+
+| Item | Status |
+| --- | --- |
+| Frontend automated tests | PASS - 55/55 |
+| Backend integration tests | PASS - 9/9 |
+| Manual smoke checks | PASS - 8/8 |
+| API connectivity checks | PASS - 2/2 |
+| Dependency audits | 0 reported vulnerabilities |
+| Production build | PASS |
+| Local CI simulation | PASS |
+| GitHub Actions workflow | Configured |
+| Vercel configuration | Prepared |
+| Render blueprint | Proposed and prepared |
+| Remote CI execution | Pending |
+| Live frontend deployment | Pending |
+| Live backend deployment | Pending |
+| Production deployment verification | Pending |
+
+## 18. Conclusion
+
+DevTrack has successfully completed local testing,
+dependency verification, production build generation,
+and local CI simulation.
+
+The repository contains deployment configuration
+and instructions for the proposed cloud architecture.
+
+Live deployment requires team approval, hosting
+accounts, remote CI verification, environment
+configuration, and post-deployment testing.
