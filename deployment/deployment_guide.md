@@ -263,18 +263,20 @@ It is not a live deployment.
 
 ### 9.4 CI Verification Status
 
-Local CI simulation: PASS.
+Local test results are recorded in `docs/bonus-testing.pdf`.
+The latest recorded remote run is `50641342350`; both jobs failed and
+the available log endpoint returned 404. Its cause is unknown. A successful
+remote run still needs to be recorded.
 
-Remote GitHub Actions execution:
-Pending verification after pushing the branch.
-
-## 10. Proposed Backend Deployment on Render
+## 10. Backend Deployment on Render
 
 The repository includes:
 
     render.yaml
 
-This blueprint defines a proposed Node.js web service.
+This blueprint defines the intended Node.js web service. The service has not
+been created or verified in Render; see `deployment/README.md` for current
+status and setup steps.
 
 | Setting | Value |
 | --- | --- |
@@ -289,15 +291,8 @@ This blueprint defines a proposed Node.js web service.
 
 ### 10.1 Deployment Procedure
 
-1. Obtain team approval for the backend hosting platform.
-2. Connect the GitHub repository to Render.
-3. Import the render.yaml blueprint.
-4. Review the service configuration and hosting plan.
-5. Confirm runtime version availability.
-6. Select the intended deployment branch.
-7. Create the service.
-8. Wait for successful startup and health checks.
-9. Copy the public HTTPS service URL.
+Follow the Render provisioning steps in `deployment/README.md`. Do not list
+the configured service name as a live URL until the actual service is healthy.
 
 The backend binds to 0.0.0.0 and uses the PORT
 environment variable supplied by the hosting service.
@@ -343,19 +338,10 @@ The repository includes:
 
 ### 11.2 Deployment Procedure
 
-1. Import the GitHub repository into Vercel.
-2. Set the root directory to frontend.
-3. Confirm the build settings.
-4. Allow access to required repository files outside
-   the root directory, including backend/mock-data.json.
-5. Open the project environment variable settings.
-6. Add VITE_API_URL.
-7. Set its value to the actual backend HTTPS origin.
-8. Select the intended production branch.
-9. Deploy the frontend.
-10. Open the generated deployment URL.
-
-No localhost URL should be used for cloud deployment.
+Follow the Vercel deployment steps in `deployment/README.md`. The frontend
+uses `/api` by default; `frontend/vercel.json` forwards that path to the
+Render origin configured in its API rewrite. Update that rewrite if Render
+assigns a different hostname. Do not use a localhost URL in a cloud build.
 
 ### 11.3 React Router Support
 
@@ -402,7 +388,7 @@ appropriate administrative permissions.
 
 The deployment configuration is prepared locally,
 but automatic cloud deployment has not been activated
-or verified.
+or verified. The last recorded CI run failed.
 
 ## 13. Post-Deployment Verification Checklist
 

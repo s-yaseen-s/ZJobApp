@@ -6,7 +6,10 @@ DevTrack is a modern, responsive web application designed to empower software de
 
 | Track | Implementation files | TA verification |
 | --- | --- | --- |
+| Track 1 — Performance | `frontend/react-app/src/App.jsx`, `frontend/react-app/src/pages/JobBoard.jsx` | Verify route chunks in `frontend/react-app/dist/assets`; compare the initial entry bundle with the measurements in [`docs/bonus-performance.pdf`](docs/bonus-performance.pdf). |
+| Track 2 — Custom Hooks | `frontend/react-app/src/hooks/useJobFilters.js`, `frontend/react-app/src/hooks/useDebouncedValue.js` | Change job filters and sort order; verify the URL updates, then inspect the hook tests under `tests/frontend/`. |
 | Track 3 — Rich Interactive UX | `frontend/react-app/src/pages/InteractiveBoard.jsx`, `frontend/react-app/src/components/BoardApplicationForm.jsx`, `frontend/react-app/src/context/ThemeContext.jsx`, `frontend/react-app/src/components/QuickSearch.jsx`, `frontend/react-app/src/components/AppLayout.jsx`, `frontend/react-app/src/App.jsx` | Follow the steps below. |
+| Track 4 — Testing and CI | `tests/frontend/`, `frontend/react-app/src/tests/`, `.github/workflows/ci.yml` | Run `cd frontend; npm test`; see [`docs/bonus-testing.pdf`](docs/bonus-testing.pdf) for local results and remote CI status. |
 
 ### Track 3: verification steps
 
@@ -17,7 +20,15 @@ DevTrack is a modern, responsive web application designed to empower software de
 5. Toggle Light/Dark in the navbar, navigate between pages and refresh: the Theme Context persists the selected preference in localStorage.
 6. Press Ctrl+K (Cmd+K on macOS), type a page name, select a matching result, or press Esc to close the modal. The Search button also opens the same dialog.
 
-The board uses the same REST API and status values as the Phase 4 application tracker (once its API migration is merged). No new packages are required. It is an additional view; the existing tracker and add/edit pages are not replaced.
+The board uses the same REST API and status values as the Phase 4 application tracker. No new packages are required. It is an additional view; the existing tracker and add/edit pages are not replaced.
+
+### Track 1 and Track 2: verification
+
+The app lazily loads route pages behind a `Suspense` fallback. The production build splits page modules into separate chunks; the performance evidence records the entry-chunk size before and after the change. Job filtering and sorting are memoized, and the URL-backed `useJobFilters` hook is paired with the documented `useDebouncedValue` hook. Run the frontend test suite to verify their behavior.
+
+### Track 4: verification and outstanding evidence
+
+Run `npm test` from `frontend` and `node --test tests/api.test.cjs` from the repository root. Frontend component and hook tests are in the root `tests/frontend/` directory, alongside the existing app tests. GitHub Actions is configured in `.github/workflows/ci.yml`; the latest recorded remote run is not green, so do not claim remote CI passed until a new successful run is available. The course report and full-length demo must be written and presented by the team.
 
 ## 🎨 Figma Design
 
@@ -137,7 +148,7 @@ Make sure you have Node.js 18 or higher and npm installed on your system.
    npm run dev
    ```
 
-   `VITE_API_URL` in `frontend/react-app/.env.local` selects the API base URL.
+   `VITE_API_URL` in `frontend/react-app/.env.local` selects the API base URL; `/api` is the default.
    Vite runs the React app from `frontend/react-app`; the Phase 2 HTML prototype
    remains in `frontend/` as a design reference.
 
@@ -158,6 +169,10 @@ Make sure you have Node.js 18 or higher and npm installed on your system.
 
 The React app uses React Router. The home page, job board, and job details are public. Dashboard, saved jobs, tracker, application forms, and profile routes require the simulated local authentication flow. Unauthenticated users are returned to their requested route after signing in.
 
-The local JSON Server database is in `backend/db.json`. It exposes `/jobs` and `/applications`; applications support GET, POST, PATCH, and DELETE. The shared `frontend/react-app/src/services/api.js` helper reads `VITE_API_URL` and reports network and HTTP errors.
+The local JSON Server database is in `backend/db.json`. It exposes `/jobs` and `/applications`; applications support GET, POST, PATCH, and DELETE. The shared `frontend/react-app/src/services/api.js` helper reads `VITE_API_URL` (default `/api`) and reports network and HTTP errors. In local development, Vite proxies `/api` to JSON Server; Vercel proxies `/api/*` to the Render service configured in `frontend/vercel.json`.
 
-For Vercel deployment, host the API separately and set `VITE_API_URL` in the Vercel project to the public API origin, then redeploy the frontend. The login flow is a course-demo simulation, not production authentication.
+The Render and Vercel configuration is prepared, but the cloud services have
+not been provisioned or verified. See [`deployment/README.md`](deployment/README.md)
+for the current deployment status and steps. The login flow is a course-demo
+simulation, not production authentication; the public JSON Server API is
+writable without authentication and must only contain sample data.
