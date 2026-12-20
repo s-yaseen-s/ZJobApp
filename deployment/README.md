@@ -2,14 +2,15 @@
 
 ## Current status
 
-Render has not been provisioned, and its setup flow requested payment details
-even after selecting the Free plan. Do not enter a card or continue with a paid
-plan. The recommended no-subscription path is Cloudflare Pages with a Pages
-Function and D1 database; its code and migrations are prepared but not deployed.
+Cloudflare Pages is live at `https://zjobapp.pages.dev`, deployed from
+`feature/phase4-completion-bonuses`. The homepage and a direct React route
+return the app shell; `/api/jobs` and `/api/applications` return JSON with 7
+jobs and 3 applications. Browser-rendered UI and live application CRUD still
+need verification.
 
 | Service | Configuration | Verified live URL |
 | --- | --- | --- |
-| Cloudflare Pages | React frontend and `/api/*` Pages Function; D1 binding `DB` | Not deployed |
+| Cloudflare Pages | React frontend and `/api/*` Pages Function; D1 binding `DB` | [https://zjobapp.pages.dev](https://zjobapp.pages.dev) |
 | Vercel | Existing frontend deployment | [https://zjobapp.vercel.app](https://zjobapp.vercel.app) serves the React shell, but `/api/jobs` returns the app HTML instead of JSON |
 | PR preview | PR #21 Vercel deployment | Ready, but requires Vercel sign-in |
 
@@ -19,11 +20,13 @@ account restriction, not a test failure. The repository is public and the
 workflow uses standard GitHub-hosted runners. Local test results are recorded
 in `docs/bonus-testing.pdf`.
 
-## Recommended: deploy on Cloudflare Pages
+## Cloudflare Pages setup
 
 Cloudflare's Free plan has a free usage allowance for Pages, Workers, and D1.
 Account signup requirements can vary; if Cloudflare asks for a payment card,
 stop and do not subscribe.
+
+The live project was configured as follows:
 
 1. Create a D1 database named `devtrack-db` in the Cloudflare dashboard.
 2. In the D1 SQL console, execute `frontend/migrations/0001_schema.sql`, then
@@ -35,7 +38,8 @@ stop and do not subscribe.
    bindings**, add a binding named `DB` and select `devtrack-db`. Add the
    binding to both Production and Preview environments if both are enabled.
 5. Deploy the branch containing the Pages Function and migrations.
-6. Verify `/api/jobs` and `/api/applications` return JSON, then use the app to
+6. Bind the D1 database as `DB`, then redeploy so the binding is active.
+7. Verify `/api/jobs` and `/api/applications` return JSON, then use the app to
    create, update, and delete an application.
 
 The Pages Function is in `frontend/functions/api/[[path]].js`. The frontend
@@ -61,9 +65,9 @@ Cloudflare Pages deployment is verified.
 
 ## Post-deployment verification
 
-- [ ] Cloudflare Pages homepage and a direct React route refresh load.
-- [ ] Pages `/api/jobs` and `/api/applications` return JSON and HTTP 200.
+- [x] Cloudflare Pages homepage and `/jobs/job-2` return the React app shell.
+- [x] Pages `/api/jobs` and `/api/applications` return JSON (7 jobs, 3 applications).
 - [ ] The Job Board displays API data and its browser requests return JSON.
 - [ ] Create, edit, change status, and delete an application using sample data.
 - [ ] Confirm browser console and network panel show no API errors.
-- [ ] Record the verified Cloudflare Pages URL in the table above.
+- [x] Record the verified Cloudflare Pages URL in the table above.

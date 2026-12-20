@@ -175,8 +175,11 @@ The Vercel frontend is deployed at [zjobapp.vercel.app](https://zjobapp.vercel.a
 but its current `/api/jobs` response is the SPA document instead of JSON. The
 PR preview is protected by Vercel sign-in. Render was not deployed because its
 signup flow requested billing details. Cloudflare configuration and setup
-steps are documented in [`deployment/README.md`](deployment/README.md); this
-deployment has not yet been verified live. GitHub Actions is presently blocked
-by an account billing restriction, not by failed tests. The login flow is a
-course-demo simulation, not production authentication; the API is writable
-without authentication and must only contain sample data.
+steps are documented in [`deployment/README.md`](deployment/README.md).
+Cloudflare Pages is live at [zjobapp.pages.dev](https://zjobapp.pages.dev);
+the homepage and a direct React route return the app shell, and its API returns
+the seeded 7 jobs and 3 applications. Browser-rendered UI and application CRUD
+still need verification. GitHub Actions is presently blocked by an account
+billing restriction, not by failed tests. The login flow is a course-demo
+simulation, not production authentication; the API is writable without
+authentication and must only contain sample data.

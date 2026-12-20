@@ -29,8 +29,9 @@ workflow can be rerun. Local success does not establish that remote CI passed.
 
 Render was not deployed because its setup flow requested payment details. The
 production Vercel frontend is available at `https://zjobapp.vercel.app`, but its
-`/api/jobs` path returns the SPA HTML instead of JSON. The Cloudflare Pages
-Function and D1 setup are prepared but not deployed. The PR preview completed
-deployment but requires Vercel sign-in. Use
-[`../deployment/README.md`](../deployment/README.md) for the no-subscription
-deployment steps and verification.
+`/api/jobs` path returns the SPA HTML instead of JSON. Cloudflare Pages is live
+at `https://zjobapp.pages.dev`; the homepage, a direct React route, and GET
+requests for 7 jobs and 3 applications are verified. Browser-rendered UI and
+application CRUD remain unchecked. The PR preview completed deployment but
+requires Vercel sign-in. See [`../deployment/README.md`](../deployment/README.md)
+for details.

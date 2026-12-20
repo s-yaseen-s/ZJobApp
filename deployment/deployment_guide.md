@@ -286,6 +286,11 @@ Function from the `frontend` directory, with D1 storing jobs and applications.
 The Function is in `frontend/functions/api/[[path]].js`; its D1 binding name is
 `DB`. The schema and sample data are in `frontend/migrations/`.
 
+The project is live at `https://zjobapp.pages.dev`. The homepage and
+`/jobs/job-2` return the React app shell, and GET `/api/jobs` and
+`/api/applications` return the expected seeded 7 and 3 records. Browser UI
+rendering and live CRUD operations still need verification.
+
 1. Create a D1 database named `devtrack-db`.
 2. Execute `0001_schema.sql` and then `0002_seed.sql` in the D1 SQL console.
 3. Connect the GitHub repository to a Cloudflare Pages project with root
@@ -361,9 +366,9 @@ The intended workflow is:
         -> Hosting deployment
         -> Post-deployment verification
 
-Cloudflare Pages can deploy the connected GitHub branch independently of the
-repository's blocked GitHub Actions workflow. Configure the D1 binding in the
-Pages project settings before verifying the API.
+Cloudflare Pages deploys the connected GitHub branch independently of the
+repository's blocked GitHub Actions workflow. The production build is
+successful and the D1 binding is configured; browser CRUD verification remains.
 
 Repository branch protection should require successful
 frontend and backend CI checks before merging into main.
@@ -478,11 +483,11 @@ restore modified database contents.
 | GitHub Actions workflow | Configured |
 | Vercel configuration | Existing; API rewrite unverified |
 | Render blueprint | Prepared but not provisioned |
-| Cloudflare Pages Function and D1 schema | Prepared; not deployed |
+| Cloudflare Pages Function and D1 schema | Deployed; GET endpoints verified |
 | Remote CI execution | Pending |
-| Live frontend deployment | Pending |
-| Live backend deployment | Pending |
-| Production deployment verification | Pending |
+| Live frontend deployment | PASS - https://zjobapp.pages.dev |
+| Live API reads | PASS - 7 jobs, 3 applications |
+| Browser UI and CRUD verification | Pending |
 
 ## 18. Conclusion
 
@@ -493,6 +498,6 @@ and local CI simulation.
 The repository contains the Cloudflare Pages Function, D1 migrations, and
 deployment instructions for the recommended cloud architecture.
 
-Live deployment requires team approval, hosting
-accounts, remote CI verification, environment
-configuration, and post-deployment testing.
+The deployment is live and API reads are verified. Finish browser rendering,
+application CRUD, and remote CI verification before calling the deployment
+fully verified.
